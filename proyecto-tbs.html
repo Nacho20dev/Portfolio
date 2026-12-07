@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Battle Ship Board | Ignacio Egozcue</title>
+
+  <!--
+    NOTA SOBRE LIBRERÍAS:
+    Bootstrap 5.3 y Font Awesome 6.5 se cargan aquí únicamente para estilizar esta página de portfolio.
+    La aplicación "The Battle Ship Board" utiliza HTML, CSS y JavaScript vanilla (módulos ES) en el frontend,
+    sin Bootstrap ni Font Awesome.
+  -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-night: #040711;
+      --bg-surface: #0b1124;
+      --bg-card: rgba(13, 20, 42, 0.9);
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-border: rgba(139, 92, 246, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-night);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .navbar-portfolio {
+      background-color: rgba(4, 7, 17, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .navbar-portfolio .nav-link,
+    .navbar-portfolio .btn-nav-toggle {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .navbar-portfolio .nav-link:hover,
+    .navbar-portfolio .nav-link:focus-visible,
+    .navbar-portfolio .btn-nav-toggle:hover,
+    .navbar-portfolio .btn-nav-toggle:focus-visible {
+      color: var(--text-main);
+    }
+
+    .hero-play {
+      padding: 5.5rem 0 4rem;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.2), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.08), transparent 40%),
+        var(--bg-night);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #ddd6fe;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-play {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      border-radius: 0.7rem;
+      padding: 0.8rem 1.5rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+    }
+
+    .btn-play:hover,
+    .btn-play:focus-visible {
+      background: #7c3aed;
+      border-color: #7c3aed;
+      color: #fff;
+    }
+
+    .btn-doc {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.7rem;
+      padding: 0.8rem 1.4rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .btn-doc:hover,
+    .btn-doc:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    .docs-section {
+      padding: 3.5rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .docs-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-label {
+      color: #c4b5fd;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-title {
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .card-step,
+    .video-frame-card,
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      padding: 1.4rem;
+      height: 100%;
+    }
+
+    .card-panel h3,
+    .card-panel h4 {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .gameplay-video {
+      width: 100%;
+      max-height: 520px;
+      border-radius: 0.75rem;
+      background: #02040a;
+      display: block;
+    }
+
+    .code-box,
+    .cmd-box {
+      background: #060a16;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1.1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .grid-visual {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+      max-width: 14rem;
+      margin-top: 0.75rem;
+    }
+
+    .grid-cell {
+      background-color: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 0.35rem;
+      padding: 0.45rem 0.25rem;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+
+    .grid-cell.cell-origin {
+      border-color: var(--accent);
+      background-color: rgba(139, 92, 246, 0.22);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .notice-subtle {
+      background-color: rgba(11, 17, 36, 0.75);
+      border-left: 3px solid var(--accent);
+      border-radius: 0.5rem;
+      padding: 0.9rem 1.1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .text-muted-custom {
+      color: var(--text-muted);
+    }
+
+    .icon-accent {
+      color: #a78bfa;
+    }
+
+    footer {
+      background-color: var(--bg-surface);
+      padding: 2.2rem 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-portfolio sticky-top" aria-label="Navegación principal del proyecto">
+    <div class="container">
+      <button type="button" class="navbar-brand fw-bold text-white bg-transparent border-0 p-0" data-view-target="gameplay">
+        <i class="fa-solid fa-anchor icon-accent me-2" aria-hidden="true"></i>
+        The Battle Ship Board
+      </button>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPortfolio"
+              aria-controls="navPortfolio" aria-expanded="false" aria-label="Alternar navegación">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navPortfolio">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+          <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link text-decoration-none px-0 btn-nav-toggle"
+                    data-view-target="gameplay" aria-pressed="true">
+              Gameplay
+            </button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link text-decoration-none px-0 btn-nav-toggle"
+                    data-view-target="docs" aria-pressed="false">
+              Documentación técnica
+            </button>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link px-0"
+               href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
+               target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-github me-1" aria-hidden="true"></i>GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-play">
+    <div class="container">
+      <div class="pill-tag mb-3">
+        <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+        Batalla Naval vs. Máquina · Tiempo real con SSE
+      </div>
+      <h1 class="display-4 fw-bold mb-3">The Battle Ship Board</h1>
+      <p class="lead text-muted-custom mb-4" style="max-width: 44rem;">
+        Armá tu océano, elegí tu flota y la táctica rival, desplegá tus barcos y atacá turno a turno
+        con actualizaciones en vivo en el navegador.
+      </p>
+
+      <div class="d-flex flex-wrap gap-3 mb-4">
+        <button type="button" id="btnShowGameplay" class="btn-play" data-view-target="gameplay">
+          <i class="fa-solid fa-play" aria-hidden="true"></i>
+          Ver gameplay
+        </button>
+        <button type="button" id="btnShowDocs" class="btn-doc" data-view-target="docs" aria-expanded="false">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          Ver documentación técnica
+        </button>
+        <a href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
+           target="_blank" rel="noopener noreferrer" class="btn-doc">
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+          Repositorio
+        </a>
+      </div>
+
+      <div style="max-width: 28rem;">
+        <p class="small text-muted-custom mb-1">Para correr el servidor local en Windows:</p>
+        <pre class="cmd-box">mvnw.cmd spring-boot:run</pre>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- VISTA POR DEFECTO: GAMEPLAY -->
+    <div id="gameplay-view" class="view-panel is-active py-5">
+      <div class="container">
+        <h2 class="h4 fw-bold mb-4">Cómo se juega en 3 pasos</h2>
+        <div class="row g-4 mb-5">
+          <div class="col-md-4">
+            <div class="card-step">
+              <div class="h5 fw-bold"><i class="fa-solid fa-sliders icon-accent me-2" aria-hidden="true"></i>1. Prepará la batalla</div>
+              <p class="small text-muted-custom mb-0">
+                Definí el tamaño del tablero (6×6 a 12×12), la cantidad de barcos y la táctica de la máquina
+                (secuencial, espiral o caza y ataque).
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card-step">
+              <div class="h5 fw-bold"><i class="fa-solid fa-ship icon-accent me-2" aria-hidden="true"></i>2. Desplegá tu flota</div>
+              <p class="small text-muted-custom mb-0">
+                Ubicalos en tu tablero respetando orientación, límites y separación entre barcos; el rival arma el suyo al azar.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card-step">
+              <div class="h5 fw-bold"><i class="fa-solid fa-explosion icon-accent me-2" aria-hidden="true"></i>3. Librá el combate</div>
+              <p class="small text-muted-custom mb-0">
+                Dispará a las aguas enemigas por rondas, seguí impactos y hundimientos en tiempo real y consultá estadísticas.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <section id="gameplay" class="video-frame-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-1">Demo en acción: despliegue, combate y victoria</h2>
+              <p class="small text-muted-custom mb-0">
+                Recorrido desde el despliegue de la flota hasta la victoria y la vista de Sala de Operaciones.
+              </p>
+            </div>
+            <button type="button" class="btn-doc py-2 px-3 small" data-view-target="docs">
+              <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+              Ver documentación técnica
+            </button>
+          </div>
+
+          <video id="gameplayVideo" class="gameplay-video" controls muted loop playsinline preload="metadata">
+            <source src="battle.mp4" type="video/mp4" />
+            Tu navegador no soporta la reproducción de video HTML5.
+          </video>
+        </section>
+      </div>
+    </div>
+
+    <!-- VISTA ALTERNABLE: DOCUMENTACIÓN TÉCNICA -->
+    <div id="docs-view" class="view-panel" aria-hidden="true">
+      <div class="container pt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom"
+             style="border-color: var(--border-subtle) !important;">
+          <span class="pill-tag">
+            <i class="fa-solid fa-code" aria-hidden="true"></i>
+            Documentación técnica · Patrones de Diseño OO
+          </span>
+          <button type="button" class="btn-play py-2 px-3 small" data-view-target="gameplay">
+            <i class="fa-solid fa-play" aria-hidden="true"></i>
+            Volver al gameplay
+          </button>
+        </div>
+      </div>
+
+      <section class="docs-section">
+        <div class="container">
+          <span class="section-label">Propósito y alcance</span>
+          <h2 class="section-title h2">Resumen del proyecto</h2>
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card-panel">
+                <p class="mb-3">
+                  <strong>The Battle Ship Board</strong> es una aplicación web de Batalla Naval contra una máquina en la que el usuario
+                  configura las dimensiones del océano, la composición de la flota y la táctica del oponente, despliega sus barcos
+                  en un tablero y juega rondas atacando las aguas enemigas. La aplicación muestra el estado del combate, los disparos,
+                  las bajas y las estadísticas de campaña.
+                </p>
+                <p class="mb-0 text-muted-custom">
+                  El objetivo principal del proyecto fue implementar <strong>patrones de diseño</strong> orientados a objetos,
+                  estructurar reglas de dominio y conectar el backend con vistas en tiempo real. El estado de las batallas
+                  se mantiene en memoria (no se detectó base de datos ni persistencia al reiniciar el servidor).
+                </p>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card-panel">
+                <h3 class="h5 mb-3">
+                  <i class="fa-solid fa-circle-info icon-accent me-2" aria-hidden="true"></i>
+                  Repositorio y demo
+                </h3>
+                <p class="small mb-2">
+                  <a href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
+                     target="_blank" rel="noopener noreferrer" class="link-light">
+                    Ver código en GitHub
+                  </a>
+                </p>
+                <p class="small text-muted-custom mb-0">
+                  No se detectó una demo pública ni un README en el repositorio.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="docs-section">
+        <div class="container">
+          <span class="section-label">Tecnologías detectadas</span>
+          <h2 class="section-title h2">Stack tecnológico</h2>
+          <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+              <div class="card-panel">
+                <h3 class="h5"><i class="fa-solid fa-server icon-accent me-2" aria-hidden="true"></i>Backend y runtime</h3>
+                <ul class="list-unstyled text-muted-custom small mb-0">
+                  <li class="mb-1">• Java 25 y Maven Wrapper (<code>mvnw</code> / <code>mvnw.cmd</code>)</li>
+                  <li class="mb-1">• Spring Boot 4.1.1 y Spring WebMVC (endpoints REST)</li>
+                  <li class="mb-1">• Spring Boot Actuator y Lombok</li>
+                  <li>• Estado en memoria (sin base de datos detectada)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <div class="card-panel">
+                <h3 class="h5"><i class="fa-solid fa-desktop icon-accent me-2" aria-hidden="true"></i>Frontend web</h3>
+                <ul class="list-unstyled text-muted-custom small mb-0">
+                  <li class="mb-1">• HTML, CSS y JavaScript vanilla con módulos ES</li>
+                  <li class="mb-1">• <code>Fetch</code> para envío de comandos HTTP</li>
+                  <li class="mb-1">• Server-Sent Events (SSE) para tiempo real</li>
+                  <li>• Sin frameworks frontend (como React o Vue)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-12 col-lg-4">
+              <div class="card-panel">
+                <h3 class="h5"><i class="fa-solid fa-vial-circle-check icon-accent me-2" aria-hidden="true"></i>Pruebas</h3>
+                <ul class="list-unstyled text-muted-custom small mb-0">
+                  <li class="mb-1">• JUnit 5</li>
+                  <li class="mb-1">• Spring Boot Test</li>
+                  <li>• AssertJ en <code>src/test/java/</code></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="docs-section">
+        <div class="container">
+          <span class="section-label">Diseño y patrones</span>
+          <h2 class="section-title h2">Arquitectura en capas y patrones de diseño</h2>
+
+          <div class="card-panel mb-4">
+            <h3 class="h5 mb-3">Flujo general entre capas</h3>
+            <div class="text-center overflow-auto">
+              <svg viewBox="0 0 820 130" width="100%" style="max-width: 820px; height: auto;"
+                   role="img" aria-label="Diagrama de capas: Frontend con Fetch y SSE, Capa Web con Presentadores y Commands, y Dominio en Java">
+                <rect x="10" y="20" width="230" height="90" rx="12" fill="#101a38" stroke="#8b5cf6" stroke-width="1.5" />
+                <text x="125" y="52" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Frontend (static/)</text>
+                <text x="125" y="74" fill="#94a3b8" font-size="11" text-anchor="middle">JS Modules · Fetch · SSE</text>
+                <text x="125" y="92" fill="#c4b5fd" font-size="11" text-anchor="middle">BattleShipBoard.js</text>
+
+                <line x1="240" y1="50" x2="295" y2="50" stroke="#8b5cf6" stroke-width="2" />
+                <polygon points="295,45 305,50 295,55" fill="#8b5cf6" />
+                <text x="272" y="38" fill="#cbd5e1" font-size="10" text-anchor="middle">HTTP</text>
+
+                <line x1="305" y1="82" x2="250" y2="82" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" />
+                <polygon points="250,77 240,82 250,87" fill="#38bdf8" />
+                <text x="272" y="102" fill="#94a3b8" font-size="10" text-anchor="middle">SSE</text>
+
+                <rect x="305" y="20" width="230" height="90" rx="12" fill="#101a38" stroke="#8b5cf6" stroke-width="1.5" />
+                <text x="420" y="52" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Capa Web (Obg/DDA)</text>
+                <text x="420" y="74" fill="#94a3b8" font-size="11" text-anchor="middle">Presentadores · Commands</text>
+                <text x="420" y="92" fill="#c4b5fd" font-size="11" text-anchor="middle">ConexionNavegador · DTOs</text>
+
+                <line x1="535" y1="65" x2="590" y2="65" stroke="#8b5cf6" stroke-width="2" />
+                <polygon points="590,60 600,65 590,70" fill="#8b5cf6" />
+
+                <rect x="600" y="20" width="210" height="90" rx="12" fill="#101a38" stroke="#8b5cf6" stroke-width="1.5" />
+                <text x="705" y="52" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Dominio (classes/)</text>
+                <text x="705" y="74" fill="#94a3b8" font-size="11" text-anchor="middle">Batalla · Oceano · Flota</text>
+                <text x="705" y="92" fill="#c4b5fd" font-size="11" text-anchor="middle">Estados · Tácticas · Fachada</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+              <div class="card-panel">
+                <h3 class="h5"><i class="fa-solid fa-chess-knight icon-accent me-2" aria-hidden="true"></i>1. Dominio (<code>classes/</code>)</h3>
+                <ul class="list-unstyled small text-muted-custom mb-0">
+                  <li class="mb-1">• <strong>Batalla, Ronda, Disparo, ResultadoDisparo:</strong> rondas, ataques y resultados (<code>AGUA</code>, <code>TOCADO</code>, <code>HUNDIDO</code>).</li>
+                  <li class="mb-1">• <strong>Oceano, Celda, Barco, TipoBarco, Flota, CantidadPorTipo, Configuracion:</strong> matriz, colocación, hundimiento y validación de flota.</li>
+                  <li class="mb-1">• <strong>Bando, Jugador, Humano, Maquina:</strong> selección manual o automatizada de objetivos.</li>
+                  <li>• <strong>Fachada, SistemaBatallas, SistemaBarcos, SistemaJugadores:</strong> acceso centralizado, partidas en memoria, catálogo y creación de jugadores.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="card-panel">
+                <h3 class="h5"><i class="fa-solid fa-globe icon-accent me-2" aria-hidden="true"></i>2. Capa web (<code>Obg/DDA/</code>)</h3>
+                <ul class="list-unstyled small text-muted-custom mb-0">
+                  <li class="mb-1">• <strong>BatallaNavalApplication:</strong> punto de entrada Spring Boot.</li>
+                  <li class="mb-1">• <strong>Presentadores REST:</strong> <code>PresentadorSalaOperaciones</code>, <code>PresentadorPrepararBatalla</code>, <code>PresentadorDespliegueFlota</code> y <code>PresentadorLibrarBatalla</code>.</li>
+                  <li class="mb-1">• <strong>Command y Commands:</strong> respuestas estructuradas como lista de comandos nombrados para el navegador.</li>
+                  <li>• <strong>ConexionNavegador, GlobalExceptionHandler y DTOs:</strong> gestión SSE, traducción de excepciones y transporte de datos.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="card-panel">
+                <h3 class="h5"><i class="fa-solid fa-window-restore icon-accent me-2" aria-hidden="true"></i>3. Frontend (<code>resources/static/</code>)</h3>
+                <ul class="list-unstyled small text-muted-custom mb-0">
+                  <li class="mb-1">• <strong>Páginas:</strong> <code>sala-operaciones.html</code>, <code>preparar-batalla.html</code>, <code>desplegar-flota.html</code>, <code>librar-batalla.html</code> y <code>tablero-demo.html</code>.</li>
+                  <li class="mb-1">• <strong>BattleShipBoard.js:</strong> construye y actualiza las cuadrículas de forma reutilizable.</li>
+                  <li class="mb-1">• <strong>CommandDispatcher.js:</strong> envía formularios por <code>Fetch</code> y enruta comandos a <em>handlers</em> explícitos.</li>
+                  <li>• <strong>SSECommandDispatcher.js, utilesVista.js, CSS e <code>img/</code>:</strong> actualizaciones en tiempo real y recursos visuales.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <h3 class="h5 mb-3">
+              <i class="fa-solid fa-layer-group icon-accent me-2" aria-hidden="true"></i>
+              Patrones de diseño presentes en el código
+            </h3>
+            <div class="row g-3 small">
+              <div class="col-md-6">
+                <p class="mb-1"><strong>State:</strong> <code>EstadoBatalla</code>, <code>EnPreparacionEstado</code>, <code>EnCombateEstado</code>, <code>GanadaEstado</code> y <code>PerdidaEstado</code> modelan el ciclo de vida de la batalla.</p>
+                <p class="mb-1"><strong>Strategy:</strong> <code>Tactica</code>, <code>TacticaSecuencial</code>, <code>TacticaEspiral</code> y <code>TacticaCazaYAtaque</code> permiten intercambiar la táctica de la máquina.</p>
+                <p class="mb-0"><strong>Factory:</strong> <code>FabricaTacticas</code> y <code>FabricaEstadosBatalla</code> encapsulan la creación de tácticas y estados.</p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-1"><strong>Observer:</strong> <code>Observable</code>, <code>Observador</code> y <code>Evento</code> notifican cambios de batalla y campaña; los presentadores propagan novedades por SSE.</p>
+                <p class="mb-1"><strong>Facade:</strong> <code>Fachada</code> expone acceso unificado sobre <code>SistemaBatallas</code> y <code>SistemaBarcos</code>.</p>
+                <p class="mb-0"><strong>Template Method:</strong> <code>Jugador</code> fija el flujo general del ataque y delega la selección de objetivo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="docs-section">
+        <div class="container">
+          <span class="section-label">Dominio y tablero</span>
+          <h2 class="section-title h2">Reglas de juego, coordenadas y rondas</h2>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+              <div class="card-panel">
+                <h3 class="h5 mb-2">Coordenadas 0-indexed y disposición visual</h3>
+                <p class="small text-muted-custom">
+                  Internamente son enteros <strong>0-indexed</strong>: <code>fila</code> entre <code>0</code> y <code>filas - 1</code> y
+                  <code>columna</code> entre <code>0</code> y <code>columnas - 1</code> en <code>celdas[fila][columna]</code>.
+                  Visualmente, la <strong>columna 0</strong> está a la izquierda y la <strong>fila 0</strong> en la parte inferior:
+                </p>
+                <div class="grid-visual" aria-label="Ejemplo visual de índices 0-indexed con fila 0 abajo y columna 0 a la izquierda">
+                  <div class="grid-cell">(2,0)</div>
+                  <div class="grid-cell">(2,1)</div>
+                  <div class="grid-cell">(2,2)</div>
+                  <div class="grid-cell">(2,3)</div>
+                  <div class="grid-cell">(1,0)</div>
+                  <div class="grid-cell">(1,1)</div>
+                  <div class="grid-cell">(1,2)</div>
+                  <div class="grid-cell">(1,3)</div>
+                  <div class="grid-cell cell-origin">(0,0)</div>
+                  <div class="grid-cell">(0,1)</div>
+                  <div class="grid-cell">(0,2)</div>
+                  <div class="grid-cell">(0,3)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="card-panel">
+                <h3 class="h5 mb-2">Flota, validación y rondas</h3>
+                <ul class="list-unstyled small text-muted-custom mb-0">
+                  <li class="mb-1">• <strong>Dimensiones y flota:</strong> océano de <code>6×6</code> a <code>12×12</code>; tipos Portaaviones (5), Acorazado (4), Crucero (3), Submarino (2) y Destructor (1), de <code>0</code> a <code>6</code> por tipo, al menos <code>1</code> barco y densidad menor al <code>25%</code>.</li>
+                  <li class="mb-1">• <strong>Colocación:</strong> horizontales por columnas y verticales por filas, sin salir del tablero ni solaparse o tocarse en diagonal; el rival ubica su flota al azar.</li>
+                  <li class="mb-1">• <strong>Rondas y estados:</strong> inicia en <strong>En preparación</strong>, pasa a <strong>En combate</strong> y termina en <strong>Ganada</strong> o <strong>Perdida</strong>; en cada ronda dispara primero el humano y luego la máquina con su táctica (<code>TacticaSecuencial</code>, <code>TacticaEspiral</code> o <code>TacticaCazaYAtaque</code>), salvo si ya hundió toda la flota rival.</li>
+                  <li>• <strong>Excepciones:</strong> <code>OceanoException</code>, <code>BarcoException</code> y <code>BatallaException</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="docs-section">
+        <div class="container">
+          <span class="section-label">Organización y ejecución</span>
+          <h2 class="section-title h2">Estructura, comandos y puntos destacados</h2>
+          <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+              <div class="card-panel">
+                <h3 class="h5 mb-3">Estructura del proyecto</h3>
+                <pre class="code-box">pom.xml, mvnw, mvnw.cmd
+src/main/java/classes/              # Dominio, reglas, estados y tácticas
+src/main/java/Obg/DDA/presentadores/ # Arranque Spring Boot y capa web
+src/main/java/Obg/DDA/DTOs/          # Objetos de transferencia
+src/main/resources/application.properties
+src/main/resources/static/         # Páginas HTML, JS, CSS e imágenes
+src/test/java/                       # Pruebas de integración y dominio</pre>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card-panel">
+                <h3 class="h5 mb-3">Cómo ejecutar y probar</h3>
+                <p class="small text-muted-custom mb-1">Ejecutar aplicación (Windows):</p>
+                <pre class="code-box mb-2">mvnw.cmd spring-boot:run</pre>
+                <p class="small text-muted-custom mb-1">Ejecutar pruebas:</p>
+                <pre class="code-box mb-2">mvnw.cmd test</pre>
+                <p class="small text-muted-custom mb-0">
+                  URL local configurada: <code>http://127.0.0.1:8080/</code>. Pruebas de dominio e integración con JUnit 5, Spring Boot Test y AssertJ.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="notice-subtle d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <span>
+              Puntos clave: modelado de dominio, patrones State/Strategy/Factory/Observer/Facade/Template Method, <code>BattleShipBoard.js</code>, comandos y SSE.
+            </span>
+            <button type="button" class="btn-play py-2 px-3 small" data-view-target="gameplay">
+              <i class="fa-solid fa-play" aria-hidden="true"></i>
+              Volver al gameplay
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted-custom">
+      <span>Ignacio Egozcue · The Battle Ship Board</span>
+      <a href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
+         target="_blank" rel="noopener noreferrer" class="link-light text-decoration-none">
+        GitHub
+      </a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const gameplayView = document.getElementById('gameplay-view');
+      const docsView = document.getElementById('docs-view');
+      const triggers = document.querySelectorAll('[data-view-target]');
+      const video = document.getElementById('gameplayVideo');
+
+      function setActiveView(viewName) {
+        const showDocs = viewName === 'docs';
+
+        gameplayView.classList.toggle('is-active', !showDocs);
+        gameplayView.setAttribute('aria-hidden', String(showDocs));
+
+        docsView.classList.toggle('is-active', showDocs);
+        docsView.setAttribute('aria-hidden', String(!showDocs));
+
+        if (showDocs && video && !video.paused) {
+          video.pause();
+        }
+
+        triggers.forEach((btn) => {
+          const target = btn.getAttribute('data-view-target');
+          if (btn.hasAttribute('aria-pressed')) {
+            btn.setAttribute('aria-pressed', String(target === viewName));
+          }
+          if (btn.id === 'btnShowDocs') {
+            btn.setAttribute('aria-expanded', String(showDocs));
+          }
+        });
+
+        const destination = showDocs ? docsView : gameplayView;
+        const navHeight = document.querySelector('.navbar')?.offsetHeight || 64;
+        const top = destination.getBoundingClientRect().top + window.scrollY - navHeight;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+
+      triggers.forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+          event.preventDefault();
+          const target = btn.getAttribute('data-view-target');
+          if (target) {
+            setActiveView(target);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
