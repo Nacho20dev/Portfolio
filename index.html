@@ -218,6 +218,18 @@ body.ready .score{opacity:1}
 .fab:hover{transform:translateY(-3px) rotate(-2deg)}
 @media(max-width:700px){.hb{flex-direction:column;align-items:flex-start;bottom:80px}.chip{--d:0}}
 .top .logo{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--head);letter-spacing:-.03em}.top .logo svg{width:44px;height:44px;flex:none;transition:transform .5s var(--spring)}.top .logo:hover svg{transform:rotate(-8deg) scale(1.08)}@media(max-width:520px){.top .logo span{display:none}}
+.top{display:grid;grid-template-columns:1fr auto 1fr}.top .nr{justify-self:end}
+.scrollcue{display:flex;flex-direction:column;align-items:center;gap:10px;font:700 13px/1 var(--head);letter-spacing:.16em;text-transform:uppercase}
+.scrollcue i{display:block;width:2px;height:54px;border-radius:2px;background:linear-gradient(var(--navy) 50%,transparent 50%);background-size:100% 200%;animation:sc 1.6s ease-in-out infinite}
+@keyframes sc{from{background-position:0 100%}to{background-position:0 -100%}}
+.fab{opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s,transform .35s var(--spring)}
+.fab.on{opacity:1;pointer-events:auto;transform:none}.fab.on:hover{transform:translateY(-3px) rotate(-2deg)}
+.pool .bub{cursor:default}.orbs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.orbs path{fill:none;stroke:rgba(14,59,99,.28);stroke-width:1.5;stroke-dasharray:4 9;stroke-linecap:round}
+.core{position:absolute;left:50%;top:50%;z-index:50;width:clamp(96px,17%,150px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;font:800 clamp(1rem,2vw,1.5rem)/1 var(--head);color:var(--navy);
+ background:radial-gradient(circle at 30% 26%,#fff 0 10%,rgba(255,255,255,.5) 30%,rgba(141,209,210,.9) 75%);box-shadow:inset -10px -14px 28px rgba(14,59,99,.25),0 20px 50px rgba(10,42,58,.18);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{scale:1.07}}
+.scrollcue b{font:800 26px/1 var(--head);animation:ar 1.6s ease-in-out infinite}@keyframes ar{50%{transform:translateY(6px)}}
 </style>
 <noscript><style>.a,.rv,.scene .txt>*,.photo,.top{opacity:1!important;transform:none!important}.h1 .ln span{transform:none!important}#loader{display:none}</style></noscript>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -232,10 +244,9 @@ body.ready .score{opacity:1}
   <div id="gl" aria-hidden="true"></div>
   <canvas id="bub" aria-hidden="true"></canvas>
   <header class="top">
+    <nav class="nl"><a href="#proyectos">Proyectos</a><a href="#sobre">Sobre mí</a></nav>
     <a class="logo" href="#top" aria-label="Inicio"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><path d="M32 4 58 18 32 32 6 18Z" fill="#8dd1d2"/><path d="M6 18 32 32V60L6 46Z" fill="#2cff05"/><path d="M58 18 32 32V60L58 46Z" fill="#00a550"/><path d="M32 4 58 18V46L32 60 6 46V18Z" fill="none" stroke="#0a2a3a" stroke-width="4" stroke-linejoin="round"/><rect x="18" y="22" width="28" height="22" rx="5" fill="#effafa" stroke="#0a2a3a" stroke-width="3"/><text x="32" y="39" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="15" text-anchor="middle" fill="#0a2a3a">IE</text></svg><span>Ignacio Egozcue</span></a>
-    <nav>
-      <a href="#proyectos">Proyectos</a><a href="#sobre">Sobre mí</a><a href="#stack">Stack</a><a class="k" href="#contacto">Contacto</a>
-    </nav>
+    <nav class="nr"><a href="#stack">Stack</a><a class="k" href="#contacto">Contacto</a></nav>
   </header>
   <div class="hero-c">
     <h1 class="h1" aria-label="Ideas frescas, código limpio.">
@@ -247,9 +258,7 @@ body.ready .score{opacity:1}
     <p class="sub a">Estudiante de Analista Programador en Montevideo. Me encanta
       <span class="rot"><span><i>armar apps móviles</i><i>pensar algoritmos</i><i>ordenar bases de datos</i><i>cuidar cada detalle</i><i>armar apps móviles</i></span></span>
       con buena onda.</p>
-    <div class="cta a">
-      <a class="btn" href="#proyectos">Ver proyectos <span class="ic">↓</span></a>
-    </div>
+    <div class="scrollcue a" aria-hidden="true"><i></i><b>↓</b></div>
   </div>
   <div class="score" id="score">Reventá burbujas · 0</div>
 </div></section>
@@ -290,7 +299,7 @@ body.ready .score{opacity:1}
 <section class="stack" id="stack">
   <div class="stack-h">
     <div><span class="eyebrow rv">Stack tecnológico</span><h2 class="big rv">Mi caja de <em>herramientas</em></h2></div>
-    <p class="rv">Son burbujas de verdad: arrastralas, lanzalas o soplalas con el mouse.</p>
+    <p class="rv">Un pequeño sistema solar: movete sobre él para girarlo y mirá cómo cada tecnología pasa por delante.</p>
   </div>
   <div class="pool rv" id="pool" data-r="-1.5"></div>
 </section>
@@ -599,54 +608,42 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
   }
   const H0=$('#hero');
   addEventListener('pointermove',e=>{H0.style.setProperty('--mx',((e.clientX/innerWidth-.5)*2).toFixed(3));H0.style.setProperty('--my',((e.clientY/innerHeight-.5)*2).toFixed(3))},{passive:true});
-  function heroFX(){H0.style.setProperty('--hp',clamp(scrollY/(H0.offsetHeight-innerHeight),0,1).toFixed(4))}
+  const FAB=$('.fab');function heroFX(){H0.style.setProperty('--hp',clamp(scrollY/(H0.offsetHeight-innerHeight),0,1).toFixed(4));FAB.classList.toggle('on',scrollY>H0.offsetHeight-innerHeight*.5)}
   addEventListener('resize',sceneFX);sceneFX();
 
-  /* burbujas con físicas */
+  /* órbitas del stack */
   (function(){
     const pool=$('#pool'),D='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
-    const S=[['C#',D+'csharp/csharp-original.svg',70,''],['Java',D+'java/java-original.svg',68,'g'],['JavaScript',D+'javascript/javascript-original.svg',80,'w'],['React',D+'react/react-original.svg',84,''],
-      ['Redux',D+'redux/redux-original.svg',70,'w'],['SQL Server',D+'microsoftsqlserver/microsoftsqlserver-original.svg',78,'','https://www.svgrepo.com/show/303229/microsoft-sql-server-logo.svg'],['.NET Core',D+'dotnetcore/dotnetcore-original.svg',82,'g']];
-    let W=pool.clientWidth,H=pool.clientHeight,vis=false,raf=0,last=performance.now(),mx=-999,my=-999;
-    const B=S.map(([n,src,r,cls,fb])=>{const el=document.createElement('div');el.className='bub '+cls;
+    const T=[['C#',D+'csharp/csharp-original.svg',0,''],['.NET Core',D+'dotnetcore/dotnetcore-original.svg',0,'g'],['SQL Server',D+'microsoftsqlserver/microsoftsqlserver-original.svg',0,'w','https://www.svgrepo.com/show/303229/microsoft-sql-server-logo.svg'],
+      ['React',D+'react/react-original.svg',1,''],['Redux',D+'redux/redux-original.svg',1,'w'],['JavaScript',D+'javascript/javascript-original.svg',2,'g'],['Java',D+'java/java-original.svg',2,'']];
+    const RING=[{k:1,tx:.5,tz:.3,sp:.35},{k:.7,tx:-.7,tz:-.4,sp:-.5},{k:.46,tx:1.1,tz:.8,sp:.7}];
+    const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('class','orbs');pool.appendChild(svg);
+    const paths=RING.map(()=>{const e=document.createElementNS(NS,'path');svg.appendChild(e);return e});
+    const core=document.createElement('div');core.className='core';core.textContent='Stack';pool.appendChild(core);
+    const cnt=[0,0,0];T.forEach(x=>cnt[x[2]]++);const seen=[0,0,0];
+    const items=T.map(([n,src,ring,cls,fb])=>{const el=document.createElement('div');el.className='bub '+cls;
       el.innerHTML=`<img src="${src}" alt="" loading="lazy" ${fb?`onerror="this.onerror=null;this.src='${fb}'"`:`onerror="this.style.display='none'"`}><span>${n}</span>`;
-      pool.appendChild(el);return{el,r,x:0,y:0,vx:0,vy:0,drag:false,hist:[]}});
-    const draw=()=>B.forEach(b=>b.el.style.transform=`translate(${b.x-b.R}px,${b.y-b.R}px)`);
-    function place(){
-      W=pool.clientWidth;H=pool.clientHeight;if(W<100||H<100)return;const sc=clamp(W/1000,.62,1.1);
-      B.forEach(b=>{b.R=b.r*sc;b.el.style.width=b.el.style.height=b.R*2+'px';b.el.style.fontSize=Math.max(11,13*sc)+'px'});
-      B.forEach((b,i)=>{ if(b.placed){b.x=clamp(b.x,b.R,W-b.R);b.y=clamp(b.y,b.R,H-b.R);return}
-        for(let k=0;k<80;k++){b.x=b.R+Math.random()*(W-2*b.R);b.y=b.R+Math.random()*(H-2*b.R);if(B.slice(0,i).every(o=>Math.hypot(o.x-b.x,o.y-b.y)>o.R+b.R+6))break}
-        const a=Math.random()*TAU;b.vx=Math.cos(a)*40;b.vy=Math.sin(a)*40;b.placed=true});
-      draw();
+      pool.appendChild(el);return{el,ring,a0:seen[ring]++/cnt[ring]*TAU+ring}});
+    let W=0,H=0,sz=72,vis=false,raf=0,last=performance.now(),t=0,yaw=0,pit=0,ty=0,tp=0;
+    pool.addEventListener('pointermove',e=>{const r=pool.getBoundingClientRect();ty=((e.clientX-r.left)/r.width-.5)*2;tp=((e.clientY-r.top)/r.height-.5)*2});
+    pool.addEventListener('pointerleave',()=>{ty=tp=0});
+    function proj(g,a,R){
+      let x=Math.cos(a)*R,z=Math.sin(a)*R,c=Math.cos(g.tx),s=Math.sin(g.tx),y1=-z*s,z1=z*c;
+      c=Math.cos(g.tz);s=Math.sin(g.tz);const x2=x*c-y1*s,y2=x*s+y1*c;
+      c=Math.cos(yaw);s=Math.sin(yaw);const x3=x2*c+z1*s,z3=-x2*s+z1*c;
+      c=Math.cos(pit);s=Math.sin(pit);return[x3,y2*c-z3*s,y2*s+z3*c];
     }
-    pool.addEventListener('pointermove',e=>{const r=pool.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
-    pool.addEventListener('pointerleave',()=>{mx=my=-999});
-    B.forEach(b=>{let ox=0,oy=0;
-      b.el.addEventListener('pointerdown',e=>{b.drag=true;b.el.setPointerCapture(e.pointerId);const r=pool.getBoundingClientRect();ox=e.clientX-r.left-b.x;oy=e.clientY-r.top-b.y;b.hist=[];b.vx=b.vy=0});
-      b.el.addEventListener('pointermove',e=>{if(!b.drag)return;const r=pool.getBoundingClientRect();b.x=clamp(e.clientX-r.left-ox,b.R,W-b.R);b.y=clamp(e.clientY-r.top-oy,b.R,H-b.R);b.hist.push({x:b.x,y:b.y,t:performance.now()});if(b.hist.length>6)b.hist.shift()});
-      const up=()=>{if(!b.drag)return;b.drag=false;const h=b.hist;if(h.length>1){const a=h[0],z=h[h.length-1],dt=Math.max(.016,(z.t-a.t)/1000);b.vx=clamp((z.x-a.x)/dt,-900,900);b.vy=clamp((z.y-a.y)/dt,-900,900)}};
-      b.el.addEventListener('pointerup',up);b.el.addEventListener('pointercancel',up)});
-    function step(now){
-      if(!vis){raf=0;return}if(!B[0].placed){raf=requestAnimationFrame(step);return} const dt=Math.min(.035,(now-last)/1000);last=now;
-      B.forEach(b=>{ if(b.drag)return;
-        b.vx+=(Math.random()-.5)*60*dt;b.vy+=(Math.random()-.5)*60*dt;b.vx+=(W/2-b.x)*.05*dt;b.vy+=(H/2-b.y)*.05*dt;
-        const d=Math.hypot(b.x-mx,b.y-my),R=b.R+120; if(d<R){const f=(1-d/R)*1500*dt;b.vx+=(b.x-mx)/d*f;b.vy+=(b.y-my)/d*f}
-        const sp=Math.hypot(b.vx,b.vy); if(sp<26){const a=Math.random()*TAU;b.vx+=Math.cos(a)*30;b.vy+=Math.sin(a)*30}
-        const dm=Math.pow(sp>160?.35:.9,dt);b.vx*=dm;b.vy*=dm;b.x+=b.vx*dt;b.y+=b.vy*dt;
-        if(b.x<b.R){b.x=b.R;b.vx=Math.abs(b.vx)*.9}if(b.x>W-b.R){b.x=W-b.R;b.vx=-Math.abs(b.vx)*.9}
-        if(b.y<b.R){b.y=b.R;b.vy=Math.abs(b.vy)*.9}if(b.y>H-b.R){b.y=H-b.R;b.vy=-Math.abs(b.vy)*.9}});
-      for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){
-        const a=B[i],b=B[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.5){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}const min=a.R+b.R;
-        if(d<min){const nx=dx/d,ny=dy/d,ov=min-d,ma=a.R*a.R,mb=b.R*b.R,tot=ma+mb;
-          if(!a.drag){a.x-=nx*ov*(mb/tot)*(b.drag?2:1);a.y-=ny*ov*(mb/tot)*(b.drag?2:1)}
-          if(!b.drag){b.x+=nx*ov*(ma/tot)*(a.drag?2:1);b.y+=ny*ov*(ma/tot)*(a.drag?2:1)}
-          const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
-          if(rv<0){const j2=-1.85*rv/(1/ma+1/mb);if(!a.drag){a.vx-=j2*nx/ma;a.vy-=j2*ny/ma}if(!b.drag){b.vx+=j2*nx/mb;b.vy+=j2*ny/mb}}}}
-      draw();raf=requestAnimationFrame(step);
+    function size(){W=pool.clientWidth;H=pool.clientHeight;sz=72*clamp(W/1000,.75,1.1);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);items.forEach(i=>{i.el.style.width=i.el.style.height=sz+'px';i.el.style.fontSize=Math.max(11,sz*.17)+'px'});render()}
+    function render(){
+      if(W<50)return;const sc=(pool.getBoundingClientRect().top+H/2-innerHeight/2)/innerHeight,base=Math.min(W,H)*.4,cx=W/2,cy=H/2;
+      yaw+=((ty*.7+sc*1.8)-yaw)*.06;pit+=((tp*.45)-pit)*.06;
+      items.forEach(i=>{const g=RING[i.ring],R=base*g.k,[x,y,z]=proj(g,i.a0+t*g.sp,R),d=clamp((z/base+1)/2,0,1),k=.62+.55*d;
+        i.el.style.transform=`translate(${cx+x-sz/2}px,${cy+y-sz/2}px) scale(${k})`;i.el.style.opacity=.55+.45*d;i.el.style.zIndex=Math.round(d*100)});
+      RING.forEach((g,n)=>{let d='';for(let j=0;j<=64;j++){const[x,y]=proj(g,j/64*TAU,base*g.k);d+=(j?'L':'M')+(cx+x).toFixed(1)+' '+(cy+y).toFixed(1)}paths[n].setAttribute('d',d)});
     }
+    function step(now){if(!vis){raf=0;return}const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;render();raf=requestAnimationFrame(step)}
     new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!raf&&!reduced){last=performance.now();raf=requestAnimationFrame(step)}}).observe(pool);
-    new ResizeObserver(place).observe(pool);place();
+    new ResizeObserver(size).observe(pool);size();
   })();
 
   /* reveal */
