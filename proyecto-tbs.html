@@ -1,722 +1,1784 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Battle Ship Board | Ignacio Egozcue</title>
+  <meta name="description" content="The Battle Ship Board — a strategic naval game built with Java and Spring Boot, powered by object-oriented design and six design patterns." />
+  <meta name="theme-color" content="#111827" />
+  <!-- FAVICON: temporary vector mark. Replace img/tbs-logo-mark.svg with the final favicon/logo asset. -->
+  <link rel="icon" type="image/svg+xml" href="img/tbs-logo-mark.svg" />
 
-  <!--
-    NOTA SOBRE LIBRERÍAS:
-    Bootstrap 5.3 y Font Awesome 6.5 se cargan aquí únicamente para estilizar esta página de portfolio.
-    La aplicación "The Battle Ship Board" utiliza HTML, CSS y JavaScript vanilla (módulos ES) en el frontend,
-    sin Bootstrap ni Font Awesome.
-  -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
-
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="img/tbs-ocean-bow.webp" />
   <style>
-    :root {
-      --bg-night: #040711;
-      --bg-surface: #0b1124;
-      --bg-card: rgba(13, 20, 42, 0.9);
-      --accent: #8b5cf6;
-      --accent-soft: rgba(139, 92, 246, 0.16);
-      --accent-border: rgba(139, 92, 246, 0.45);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-    }
+/* ==========================================================================
+   THE BATTLE SHIP BOARD — Project presentation
+   Art direction: Naval Tech Cinematic
+   ========================================================================== */
 
-    html {
-      scroll-behavior: smooth;
-    }
+:root {
+  --navy: #111827;
+  --navy-deep: #0b1120;
+  --slate: #1e293b;
+  --cyan: #22d3ee;
+  --violet: #a855f7;
+  --white: #f8fafc;
+  --gray: #94a3b8;
 
-    body {
-      background-color: var(--bg-night);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.65;
-      margin: 0;
-    }
+  --line: rgba(148, 163, 184, 0.16);
+  --line-strong: rgba(148, 163, 184, 0.3);
+  --cyan-soft: rgba(34, 211, 238, 0.12);
+  --violet-soft: rgba(168, 85, 247, 0.14);
 
-    a:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
+  --f-display: "Space Grotesk", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    .navbar-portfolio {
-      background-color: rgba(4, 7, 17, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --section-y: clamp(88px, 12vw, 160px);
+  --nav-h: 68px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-    .navbar-portfolio .nav-link,
-    .navbar-portfolio .btn-nav-toggle {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
 
-    .navbar-portfolio .nav-link:hover,
-    .navbar-portfolio .nav-link:focus-visible,
-    .navbar-portfolio .btn-nav-toggle:hover,
-    .navbar-portfolio .btn-nav-toggle:focus-visible {
-      color: var(--text-main);
-    }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-h);
+  -webkit-text-size-adjust: 100%;
+}
 
-    .hero-play {
-      padding: 5.5rem 0 4rem;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.2), transparent 45%),
-        radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.08), transparent 40%),
-        var(--bg-night);
-      border-bottom: 1px solid var(--border-subtle);
-    }
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--f-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
 
-    .pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: #ddd6fe;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
+img, video, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+code, pre { font-family: var(--f-mono); }
+h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 700; }
+p { margin: 0; }
 
-    .btn-play {
-      background: var(--accent);
-      color: #fff;
-      border: 1px solid var(--accent);
-      border-radius: 0.7rem;
-      padding: 0.8rem 1.5rem;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      cursor: pointer;
-    }
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
 
-    .btn-play:hover,
-    .btn-play:focus-visible {
-      background: #7c3aed;
-      border-color: #7c3aed;
-      color: #fff;
-    }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
 
-    .btn-doc {
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-      border-radius: 0.7rem;
-      padding: 0.8rem 1.4rem;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-    }
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 100;
+  background: var(--cyan); color: var(--navy);
+  padding: 10px 16px; font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
 
-    .btn-doc:hover,
-    .btn-doc:focus-visible {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: #fff;
-    }
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
 
-    .view-panel {
-      display: none;
-    }
+/* ---------- Shared typography ---------- */
+.label,
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  color: var(--gray);
+  margin-bottom: 20px;
+}
+.label span { color: var(--cyan); }
 
-    .view-panel.is-active {
-      display: block;
-    }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  color: var(--cyan);
+}
+.eyebrow::before {
+  content: ""; width: 28px; height: 1px; background: currentColor;
+}
 
-    .docs-section {
-      padding: 3.5rem 0;
-      border-bottom: 1px solid var(--border-subtle);
-    }
+.title {
+  font-size: clamp(2.1rem, 5.2vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.muted { color: var(--gray); }
+.accent { color: var(--cyan); }
 
-    .docs-section:last-of-type {
-      border-bottom: none;
-    }
+.lead {
+  color: var(--gray);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  max-width: 34rem;
+  margin-top: 24px;
+}
 
-    .section-label {
-      color: #c4b5fd;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      display: block;
-      margin-bottom: 0.35rem;
-    }
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+}
+.btn svg { transition: transform .3s var(--ease); }
 
-    .section-title {
-      font-weight: 700;
-      margin-bottom: 1rem;
-    }
+.btn--primary {
+  background: var(--cyan); color: var(--navy);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn--primary:hover { background: var(--white); }
+.btn--primary:hover svg { transform: translateY(2px); }
 
-    .card-step,
-    .video-frame-card,
-    .card-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 1rem;
-      padding: 1.4rem;
-      height: 100%;
-    }
+.btn--ghost {
+  background: rgba(17, 24, 39, 0.35);
+  color: var(--white);
+  border-color: var(--line-strong);
+  backdrop-filter: blur(6px);
+}
+.btn--ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn--ghost:hover svg { transform: translate(2px, -2px); }
 
-    .card-panel h3,
-    .card-panel h4 {
-      color: var(--text-main);
-      font-weight: 600;
-    }
+/* ==========================================================================
+   NAVIGATION
+   ========================================================================== */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  height: var(--nav-h);
+  border-bottom: 1px solid transparent;
+  transition: background-color .4s var(--ease), border-color .4s var(--ease), backdrop-filter .4s;
+}
+.nav.is-scrolled {
+  background: rgba(11, 17, 32, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: var(--line);
+}
 
-    .gameplay-video {
-      width: 100%;
-      max-height: 520px;
-      border-radius: 0.75rem;
-      background: #02040a;
-      display: block;
-    }
+.nav__inner {
+  height: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
 
-    .code-box,
-    .cmd-box {
-      background: #060a16;
-      border: 1px solid var(--border-subtle);
-      border-radius: 0.75rem;
-      padding: 0.9rem 1.1rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      overflow-x: auto;
-      margin: 0;
-    }
+.nav__brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none;
+  font-family: var(--f-display); font-weight: 700; letter-spacing: 0.08em;
+}
 
-    .grid-visual {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.35rem;
-      max-width: 14rem;
-      margin-top: 0.75rem;
-    }
+.nav__menu { display: flex; align-items: center; gap: 36px; }
+.nav__menu ul { display: flex; gap: 28px; margin: 0; padding: 0; list-style: none; }
 
-    .grid-cell {
-      background-color: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 0.35rem;
-      padding: 0.45rem 0.25rem;
-      text-align: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
-      color: #cbd5e1;
-    }
+.nav__menu ul a {
+  position: relative;
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray);
+  text-decoration: none;
+  padding: 6px 0;
+  transition: color .25s;
+}
+.nav__menu ul a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1px; background: var(--cyan);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .35s var(--ease);
+}
+.nav__menu ul a:hover,
+.nav__menu ul a.is-active { color: var(--white); }
+.nav__menu ul a.is-active::after { transform: scaleX(1); }
 
-    .grid-cell.cell-origin {
-      border-color: var(--accent);
-      background-color: rgba(139, 92, 246, 0.22);
-      color: #ffffff;
-      font-weight: 700;
-    }
+.nav__github {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.1em;
+  text-decoration: none;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  transition: border-color .25s, color .25s;
+}
+.nav__github:hover { border-color: var(--cyan); color: var(--cyan); }
 
-    .notice-subtle {
-      background-color: rgba(11, 17, 36, 0.75);
-      border-left: 3px solid var(--accent);
-      border-radius: 0.5rem;
-      padding: 0.9rem 1.1rem;
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
+.nav__toggle {
+  display: none;
+  width: 44px; height: 44px;
+  background: none; border: 1px solid var(--line-strong);
+  color: var(--white); cursor: pointer;
+  position: relative;
+}
+.nav__toggle-bar,
+.nav__toggle-bar::before,
+.nav__toggle-bar::after {
+  position: absolute; left: 12px; width: 18px; height: 1.5px; background: currentColor;
+  transition: transform .3s var(--ease), opacity .2s;
+}
+.nav__toggle-bar { top: 50%; }
+.nav__toggle-bar::before, .nav__toggle-bar::after { content: ""; left: 0; }
+.nav__toggle-bar::before { top: -6px; }
+.nav__toggle-bar::after { top: 6px; }
+.nav__toggle[aria-expanded="true"] .nav__toggle-bar { background: transparent; }
+.nav__toggle[aria-expanded="true"] .nav__toggle-bar::before { transform: translateY(6px) rotate(45deg); }
+.nav__toggle[aria-expanded="true"] .nav__toggle-bar::after { transform: translateY(-6px) rotate(-45deg); }
 
-    .text-muted-custom {
-      color: var(--text-muted);
-    }
+/* ==========================================================================
+   01 · HERO
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex; align-items: center;
+  padding: calc(var(--nav-h) + 48px) var(--gutter) 120px;
+  overflow: hidden;
+  isolation: isolate;
+}
 
-    .icon-accent {
-      color: #a78bfa;
-    }
+.hero__media { position: absolute; inset: 0; z-index: -3; }
+.hero__media img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 40%;
+  filter: saturate(0.85) brightness(0.8);
+  transform: scale(1.06);
+  animation: drift 32s ease-in-out infinite alternate;
+}
 
-    footer {
-      background-color: var(--bg-surface);
-      padding: 2.2rem 0;
-      border-top: 1px solid var(--border-subtle);
-    }
+.hero__veil {
+  position: absolute; inset: 0; z-index: -2;
+  background:
+    linear-gradient(90deg, rgba(11, 17, 32, 0.94) 0%, rgba(11, 17, 32, 0.72) 42%, rgba(11, 17, 32, 0.25) 100%),
+    linear-gradient(180deg, rgba(11, 17, 32, 0.4) 0%, transparent 30%, transparent 62%, var(--navy) 100%),
+    radial-gradient(ellipse at 70% 75%, rgba(34, 211, 238, 0.14), transparent 55%);
+}
+
+.hero__grid {
+  position: absolute; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: linear-gradient(90deg, #000 0%, transparent 55%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 55%);
+  opacity: 0.5;
+}
+
+.hero__ticks--x {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: 32px;
+  display: flex; justify-content: space-between;
+  font-family: var(--f-mono); font-size: 0.65rem; color: rgba(148, 163, 184, 0.55);
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.hero__ticks--x span { position: relative; }
+.hero__ticks--x span::before {
+  content: ""; position: absolute; top: -13px; left: 50%;
+  width: 1px; height: 8px; background: var(--line-strong);
+}
+
+.hero__content {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+}
+
+.hero__logo {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 40px;
+}
+.hero__logo img { width: 56px; height: 56px; }
+.hero__logo-text {
+  font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.22em; color: var(--gray);
+  padding-left: 16px; border-left: 1px solid var(--line-strong);
+}
+
+.hero__title {
+  font-size: clamp(3rem, 10vw, 8.25rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  margin: 8px 0 32px;
+  text-shadow: 0 10px 60px rgba(0, 0, 0, 0.4);
+}
+
+.hero__lead {
+  max-width: 30rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  color: #cbd5e1;
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+
+.hero__indicator {
+  position: absolute; right: var(--gutter); bottom: 72px;
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.2em; color: var(--gray);
+}
+.hero__indicator-line {
+  width: 48px; height: 1px; background: var(--cyan);
+  transform-origin: left;
+  animation: scan 3.6s var(--ease) infinite;
+}
+
+@keyframes drift {
+  from { transform: scale(1.06) translate3d(0, 0, 0); }
+  to   { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+@keyframes scan {
+  0%   { transform: scaleX(0.2); opacity: .4; }
+  50%  { transform: scaleX(1);   opacity: 1; }
+  100% { transform: scaleX(0.2); opacity: .4; }
+}
+
+/* ==========================================================================
+   02 · THE GAME
+   ========================================================================== */
+.game {
+  padding: var(--section-y) 0;
+  position: relative;
+}
+
+.game__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+.game__intro { position: sticky; top: calc(var(--nav-h) + 32px); }
+.game .title { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+
+.concepts {
+  list-style: none; margin: 40px 0 0; padding: 0;
+  border-top: 1px solid var(--line);
+}
+.concepts li {
+  display: grid; grid-template-columns: 120px 1fr; gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.concepts b {
+  font-family: var(--f-mono); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.14em;
+  color: var(--cyan); padding-top: 3px;
+}
+.concepts span { color: #cbd5e1; }
+
+.game__ocean {
+  margin: 40px 0 0;
+  height: 120px;
+  overflow: hidden;
+  position: relative;
+}
+.game__ocean img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+  filter: saturate(0.8);
+}
+.game__ocean::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--navy) 0%, transparent 45%, transparent 70%, rgba(17, 24, 39, 0.6));
+}
+
+.game__stage { padding-top: 8px; }
+
+.stage__head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+  margin-bottom: 20px;
+}
+.stage__title {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  letter-spacing: -0.01em;
+}
+.stage__sub { font-family: var(--f-mono); font-size: 0.75rem; color: var(--gray); letter-spacing: 0.06em; }
+
+.frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.6), rgba(17, 24, 39, 0.6));
+  box-shadow: 0 40px 80px -40px rgba(34, 211, 238, 0.25);
+}
+.frame__video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #050914;
+  object-fit: cover;
+}
+.frame__corner {
+  position: absolute; width: 18px; height: 18px; border: 0 solid var(--cyan);
+  pointer-events: none;
+}
+.frame__corner--tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+.frame__corner--tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+.frame__corner--bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+.frame__corner--br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.stage__notes {
+  list-style: none; padding: 0; margin: 20px 0 0;
+  display: flex; flex-wrap: wrap; gap: 10px 28px;
+  font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--gray);
+}
+.stage__notes li { display: inline-flex; align-items: center; gap: 10px; }
+.dot {
+  width: 6px; height: 6px; background: var(--cyan);
+  box-shadow: 0 0 0 4px var(--cyan-soft);
+}
+.dot--violet { background: var(--violet); box-shadow: 0 0 0 4px var(--violet-soft); }
+
+/* ==========================================================================
+   03 · HOW IT WORKS
+   ========================================================================== */
+.flow {
+  padding: var(--section-y) 0;
+  background: var(--slate);
+  position: relative;
+  clip-path: polygon(0 48px, 100% 0, 100% calc(100% - 48px), 0 100%);
+  margin: -24px 0;
+}
+
+.flow__head { margin-bottom: clamp(48px, 7vw, 88px); }
+
+.steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  position: relative;
+  counter-reset: step;
+}
+
+/* connecting route between the three steps (vertical, on small screens) */
+.steps::before { content: none; }
+.step + .step .step__body::after {
+  content: ""; position: absolute; top: -1px; right: 100%;
+  width: clamp(20px, 3vw, 40px); height: 1px;
+  background-image: linear-gradient(90deg, var(--cyan) 50%, transparent 50%);
+  background-size: 8px 1px; opacity: .5;
+}
+
+.step { position: relative; }
+.step:nth-child(2) { margin-top: 56px; }
+.step:nth-child(3) { margin-top: 112px; }
+
+.step__visual {
+  height: 260px;
+  position: relative;
+  overflow: hidden;
+  background: var(--navy);
+  border: 1px solid var(--line);
+}
+.step__visual img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 20%;
+  transition: transform 1.2s var(--ease);
+}
+.step:nth-child(3) .step__visual img { object-position: 50% 78%; }
+.step:hover .step__visual img { transform: scale(1.04); }
+
+.step__visual--config {
+  display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.1), transparent 60%),
+    var(--navy);
+}
+.config-svg { width: 200px; height: 200px; overflow: visible; }
+.cfg { fill: none; stroke-width: 1.5; }
+.cfg--max { stroke: var(--cyan); }
+.cfg--min { stroke: var(--violet); fill: rgba(168, 85, 247, 0.12); }
+.cfg-grid path { stroke: rgba(148, 163, 184, 0.2); stroke-width: 1; }
+.config-svg text { font-family: var(--f-mono); font-size: 11px; fill: var(--cyan); }
+.config-svg .cfg-min-label { fill: var(--violet); }
+
+.step__body {
+  padding: 28px 0 0;
+  position: relative;
+}
+.step__body::before {
+  content: ""; position: absolute; top: -5px; left: 0;
+  width: 9px; height: 9px; background: var(--cyan);
+  box-shadow: 0 0 0 5px var(--cyan-soft);
+}
+.step__num {
+  font-family: var(--f-mono); font-size: 0.75rem; color: var(--cyan); letter-spacing: 0.14em;
+}
+.step h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  letter-spacing: 0.01em;
+  margin: 8px 0 10px;
+}
+.step p { color: var(--gray); max-width: 22rem; }
+
+/* ==========================================================================
+   04 · UNDER THE HOOD
+   ========================================================================== */
+.hood {
+  position: relative;
+  padding: calc(var(--section-y) + 40px) 0 var(--section-y);
+  background: var(--navy-deep);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hood__blueprint {
+  position: absolute; inset: 0; z-index: -1;
+  background: url("img/tbs-blueprint.webp") no-repeat right -60px center / min(1100px, 110%) auto;
+  opacity: 0.12;
+}
+.hood::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hood__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(40px, 7vw, 112px);
+  align-items: center;
+}
+
+.hood__closing {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.16em; line-height: 1.9;
+  color: var(--cyan);
+}
+
+/* --- architecture diagram --- */
+.arch { position: relative; }
+
+.arch__layer {
+  position: relative;
+  padding: 28px 28px 24px;
+  border: 1px solid var(--line-strong);
+  background: rgba(17, 24, 39, 0.82);
+  backdrop-filter: blur(4px);
+}
+.arch__layer::before {
+  content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px;
+  background: var(--accent-c, var(--cyan));
+}
+.arch__layer--presentation { --accent-c: var(--white); margin-right: 18%; }
+.arch__layer--web { --accent-c: var(--cyan); margin-left: 9%; margin-right: 9%; }
+.arch__layer--domain {
+  --accent-c: var(--violet); margin-left: 18%;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(17, 24, 39, 0.85) 60%);
+}
+
+.arch__meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  font-family: var(--f-mono); font-size: 0.7rem; color: var(--gray);
+  margin-bottom: 14px;
+}
+.arch__idx { color: var(--accent-c); letter-spacing: 0.12em; }
+.arch__meta code { opacity: 0.8; }
+
+.arch__layer h3 {
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  letter-spacing: 0.04em;
+}
+.arch__layer > p { color: var(--gray); margin-top: 6px; font-size: 0.95rem; }
+
+.chips {
+  list-style: none; padding: 0; margin: 18px 0 0;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.chips li {
+  font-family: var(--f-mono); font-size: 0.7rem;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.6);
+}
+
+.arch__link {
+  height: 72px;
+  position: relative;
+  display: flex; justify-content: center; gap: 72px;
+}
+.arch__wire {
+  position: relative; width: 1px; height: 100%;
+  background: linear-gradient(var(--cyan), var(--cyan)) no-repeat center / 1px 100%;
+}
+.arch__wire--up { background-image: linear-gradient(var(--violet), var(--violet)); }
+.arch__wire::after {
+  content: ""; position: absolute; left: 50%;
+  width: 7px; height: 7px;
+  border: solid var(--cyan); border-width: 0 1.5px 1.5px 0;
+}
+.arch__wire--down::after { bottom: 2px; transform: translateX(-50%) rotate(45deg); }
+.arch__wire--up::after { top: 2px; border-color: var(--violet); transform: translateX(-50%) rotate(-135deg); }
+
+.arch__wire em {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  white-space: nowrap;
+  font-style: normal; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.1em;
+  color: var(--cyan);
+}
+.arch__wire--down em { right: 14px; }
+.arch__wire--up em { left: 14px; color: var(--violet); }
+
+/* travelling signal along wires */
+.arch__wire::before {
+  content: ""; position: absolute; left: -2px; width: 5px; height: 5px;
+  background: var(--cyan); border-radius: 50%;
+  box-shadow: 0 0 10px var(--cyan);
+  animation: signal-down 2.8s linear infinite;
+}
+.arch__wire--up::before {
+  background: var(--violet); box-shadow: 0 0 10px var(--violet);
+  animation-name: signal-up; animation-delay: 1.4s;
+}
+@keyframes signal-down { from { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { top: 100%; opacity: 0; } }
+@keyframes signal-up   { from { top: 100%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { top: 0; opacity: 0; } }
+
+/* ==========================================================================
+   05 · DESIGN PATTERNS
+   ========================================================================== */
+.patterns { padding: var(--section-y) 0; }
+
+.patterns__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 32px;
+  align-items: end;
+  margin-bottom: clamp(48px, 6vw, 80px);
+}
+.patterns__head .lead { margin-top: 0; }
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.pat {
+  position: relative;
+  background: var(--navy);
+  padding: clamp(24px, 3vw, 36px);
+  display: flex; flex-direction: column;
+  min-height: 280px;
+  transition: background-color .4s var(--ease);
+}
+.pat:hover { background: #141d2f; }
+
+.pat--state    { grid-column: 1 / 5; grid-row: 1; background: linear-gradient(140deg, rgba(34, 211, 238, 0.08), var(--navy) 55%); }
+.pat--observer { grid-column: 5 / 7; grid-row: 1 / 3; }
+.pat--strategy { grid-column: 1 / 3; grid-row: 2; }
+.pat--factory  { grid-column: 3 / 5; grid-row: 2; }
+.pat--facade   { grid-column: 1 / 4; grid-row: 3; }
+.pat--template { grid-column: 4 / 7; grid-row: 3; }
+
+.pat__head {
+  display: flex; justify-content: space-between;
+  font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.14em;
+  color: var(--gray);
+  margin-bottom: 28px;
+}
+.pat__n { color: var(--cyan); }
+
+.pat h3 {
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.pat--state h3 { font-size: clamp(2.4rem, 5vw, 4rem); }
+.pat > p { color: var(--gray); margin-top: 12px; max-width: 26rem; font-size: 0.95rem; }
+
+.pat__code {
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: 0.72rem;
+  color: var(--cyan);
+  opacity: 0.85;
+}
+
+/* State — finite state machine */
+.fsm {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  margin-top: 32px;
+}
+.fsm__node {
+  font-family: var(--f-mono); font-size: 0.72rem;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.6);
+}
+.fsm__node--live { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 0 4px var(--cyan-soft); }
+.fsm__node--end:last-child { border-color: rgba(168, 85, 247, 0.6); color: #d8b4fe; }
+.fsm__ends { display: flex; flex-direction: column; gap: 8px; }
+.fsm__arrow {
+  width: 32px; height: 1px; background: var(--cyan); position: relative;
+}
+.fsm__arrow::after {
+  content: ""; position: absolute; right: 0; top: -3px;
+  border: solid var(--cyan); border-width: 0 1px 1px 0; width: 6px; height: 6px;
+  transform: rotate(-45deg);
+}
+
+/* Strategy — tactics */
+.tactics {
+  list-style: none; padding: 0; margin: 28px 0 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.tactics li {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  font-family: var(--f-mono); font-size: 0.65rem; color: #cbd5e1;
+  transition: border-color .3s, color .3s;
+}
+.tactics li:hover { border-color: var(--cyan); color: var(--white); }
+.tactics svg { width: 32px; height: 32px; fill: none; stroke: var(--cyan); stroke-width: 1.5; }
+
+/* Factory */
+.factory {
+  position: relative; height: 70px; margin-top: 28px;
+}
+.factory__core {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; border: 1.5px solid var(--cyan);
+  background: var(--cyan-soft);
+}
+.factory__out {
+  position: absolute; left: 34px; height: 1px; width: calc(100% - 60px);
+  background: linear-gradient(90deg, var(--cyan), transparent);
+}
+.factory__out::after {
+  content: ""; position: absolute; right: -14px; top: -7px;
+  width: 14px; height: 14px; border: 1px solid var(--gray);
+}
+.factory__out:nth-of-type(2) { top: 22%; }
+.factory__out:nth-of-type(3) { top: 78%; }
+.factory__out:nth-of-type(3)::after { border-color: var(--violet); }
+
+/* Observer — broadcast pulse */
+.pat--observer { background: linear-gradient(180deg, var(--navy) 40%, rgba(168, 85, 247, 0.1)); }
+.pat--observer .pat__n { color: var(--violet); }
+.pat--observer .pat__code { color: #d8b4fe; }
+.pulse {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  display: grid; place-items: center;
+  margin: 24px 0 0;
+}
+.pulse::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--violet);
+  box-shadow: 0 0 20px var(--violet);
+  grid-area: 1 / 1;
+}
+.pulse span {
+  grid-area: 1 / 1;
+  width: 140px; height: 140px; border-radius: 50%;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  animation: ripple 4.5s var(--ease) infinite;
+  opacity: 0;
+}
+.pulse span:nth-child(2) { animation-delay: 1.5s; }
+.pulse span:nth-child(3) { animation-delay: 3s; }
+@keyframes ripple {
+  from { transform: scale(0.1); opacity: 0.9; }
+  to   { transform: scale(1.2); opacity: 0; }
+}
+
+/* Facade */
+.facade {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 0;
+  margin-top: 28px;
+  font-family: var(--f-mono); font-size: 0.72rem;
+}
+.facade__front {
+  grid-row: 1 / 3;
+  display: grid; place-items: center;
+  padding: 0 18px;
+  border: 1.5px solid var(--cyan); color: var(--cyan);
+  background: var(--cyan-soft);
+}
+.facade__sys {
+  padding: 8px 12px;
+  border: 1px solid var(--line); border-left: 0;
+  color: #cbd5e1;
+  position: relative;
+}
+.facade__sys::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 1px; background: var(--cyan);
+}
+.facade__sys { padding-left: 20px; }
+
+/* Template Method */
+.template {
+  list-style: none; padding: 0; margin: 28px 0 0;
+  counter-reset: t;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.template li {
+  counter-increment: t;
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  font-family: var(--f-mono); font-size: 0.75rem; color: #cbd5e1;
+}
+.template li::before { content: "0" counter(t); color: var(--gray); }
+.template small { color: var(--gray); font-size: 0.68rem; margin-left: auto; }
+.template__hook {
+  border-style: dashed !important;
+  border-color: var(--violet) !important;
+  color: #e9d5ff !important;
+}
+
+.patterns__closing {
+  margin-top: clamp(48px, 6vw, 80px);
+  font-family: var(--f-display); font-weight: 700;
+  font-size: clamp(1.25rem, 3vw, 2.2rem);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.patterns__closing span { color: var(--cyan); }
+
+/* ==========================================================================
+   06 · TECHNOLOGY & REPOSITORY
+   ========================================================================== */
+.stack {
+  padding-top: var(--section-y);
+  border-top: 1px solid var(--line);
+}
+
+.stack__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+  padding-bottom: clamp(64px, 8vw, 112px);
+}
+
+.techlist {
+  list-style: none; margin: 0; padding: 0;
+  border-top: 1px solid var(--line);
+}
+.techlist li {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--f-display); font-weight: 600;
+  font-size: clamp(1.3rem, 2.6vw, 2rem);
+  letter-spacing: -0.01em;
+  transition: color .3s, padding-left .4s var(--ease);
+}
+.techlist li:hover { color: var(--cyan); padding-left: 10px; }
+.techlist__k {
+  order: 2;
+  font-family: var(--f-mono); font-weight: 400; font-size: 0.68rem; letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+/* repository band with ocean photo */
+.repo {
+  position: relative;
+  padding: clamp(80px, 10vw, 140px) 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.repo__media { position: absolute; inset: 0; z-index: -2; }
+.repo__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; filter: saturate(0.8); }
+.repo::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, var(--navy) 0%, rgba(17, 24, 39, 0.15) 28%, rgba(17, 24, 39, 0.25) 72%, var(--navy-deep) 100%),
+    linear-gradient(90deg, rgba(11, 17, 32, 0.9) 0%, rgba(11, 17, 32, 0.45) 55%, rgba(11, 17, 32, 0.35) 100%);
+}
+
+.repo__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.repo__title {
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.repo__copy p { color: #cbd5e1; margin-top: 20px; max-width: 26rem; }
+.repo__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+
+.terminal {
+  border: 1px solid var(--line-strong);
+  background: rgba(11, 17, 32, 0.88);
+  backdrop-filter: blur(8px);
+}
+.terminal__bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.terminal__bar span { width: 8px; height: 8px; border: 1px solid var(--gray); }
+.terminal__bar span:first-child { border-color: var(--cyan); }
+.terminal__bar em {
+  margin-left: auto; font-style: normal; font-family: var(--f-mono); font-size: 0.66rem;
+  letter-spacing: 0.12em; color: var(--gray);
+}
+.terminal pre {
+  margin: 0; padding: 20px 18px;
+  font-size: 0.82rem; line-height: 1.8;
+  color: var(--white);
+  overflow-x: auto;
+}
+.terminal .c { color: #64748b; }
+.terminal .p { color: var(--cyan); }
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.footer {
+  background: var(--navy-deep);
+  border-top: 1px solid var(--line);
+  padding: 40px 0;
+}
+.footer__inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+}
+.footer__brand { display: flex; align-items: center; gap: 14px; }
+.footer__brand strong { display: block; font-family: var(--f-display); letter-spacing: 0.06em; font-size: 0.95rem; }
+.footer__brand span { font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.16em; color: var(--gray); }
+.footer__meta { font-family: var(--f-mono); font-size: 0.72rem; color: var(--gray); }
+.footer__links { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.footer__links a {
+  font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.1em;
+  text-decoration: none; color: var(--white);
+  transition: color .25s;
+}
+.footer__links a:last-child { color: var(--gray); letter-spacing: 0.04em; }
+.footer__links a:hover { color: var(--cyan); }
+
+/* ==========================================================================
+   DOCUMENTATION DIALOG
+   ========================================================================== */
+.docs {
+  width: min(980px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--navy);
+  color: var(--white);
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+}
+.docs[open] { display: flex; animation: docs-in .4s var(--ease); }
+.docs::backdrop { background: rgba(5, 9, 20, 0.78); backdrop-filter: blur(4px); }
+@keyframes docs-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.docs__head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 24px clamp(20px, 4vw, 40px);
+  border-bottom: 1px solid var(--line);
+  background: var(--slate);
+}
+.docs__head .label { margin-bottom: 8px; }
+.docs__head h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+.docs__close {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  background: none; border: 1px solid var(--line-strong); color: var(--white);
+  cursor: pointer; transition: border-color .25s, color .25s;
+}
+.docs__close:hover { border-color: var(--cyan); color: var(--cyan); }
+
+.docs__body {
+  overflow-y: auto;
+  padding: 8px clamp(20px, 4vw, 40px) 40px;
+  font-size: 0.92rem;
+  color: #cbd5e1;
+}
+.docs__body section { padding: 28px 0; border-bottom: 1px solid var(--line); }
+.docs__body section:last-child { border-bottom: 0; }
+.docs__body h3 {
+  font-family: var(--f-mono); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--cyan);
+  margin-bottom: 14px;
+}
+.docs__body ul { margin: 0; padding-left: 18px; }
+.docs__body li { margin-bottom: 8px; }
+.docs__body li::marker { color: var(--cyan); }
+.docs__body b { color: var(--white); font-weight: 600; }
+.docs__body code { font-size: 0.82em; color: #a5f3fc; }
+.docs__dl dt { font-family: var(--f-display); font-weight: 600; color: var(--white); margin-top: 16px; }
+.docs__dl dd { margin: 6px 0 0; }
+.docs__split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.docs__split h3:not(:first-child) { margin-top: 24px; }
+.docs__code {
+  margin: 0; padding: 14px 16px;
+  background: var(--navy-deep); border: 1px solid var(--line);
+  font-size: 0.76rem; line-height: 1.7; color: var(--white);
+  overflow-x: auto;
+}
+.docs__note { margin-top: 14px; font-size: 0.85rem; color: var(--gray); }
+
+/* ==========================================================================
+   REVEAL ANIMATIONS
+   ========================================================================== */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pat--state    { grid-column: 1 / 5; grid-row: auto; }
+  .pat--strategy { grid-column: 1 / 3; grid-row: auto; }
+  .pat--factory  { grid-column: 3 / 5; grid-row: auto; }
+  .pat--observer { grid-column: 1 / 3; grid-row: auto; }
+  .pat--facade   { grid-column: 3 / 5; grid-row: auto; }
+  .pat--template { grid-column: 1 / 5; grid-row: auto; }
+  .pulse { min-height: 120px; }
+}
+
+@media (max-width: 960px) {
+  :root { --nav-h: 64px; }
+
+  .nav__toggle { display: block; }
+  .nav__menu {
+    position: fixed; top: var(--nav-h); left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: 8px var(--gutter) 24px;
+    background: rgba(11, 17, 32, 0.97);
+    border-bottom: 1px solid var(--line);
+    transform: translateY(-8px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .3s var(--ease), transform .3s var(--ease), visibility .3s;
+  }
+  .nav.is-open { background: rgba(11, 17, 32, 0.97); border-bottom-color: var(--line); }
+  .nav.is-open .nav__menu { opacity: 1; visibility: visible; transform: none; }
+  .nav__menu ul { flex-direction: column; gap: 0; }
+  .nav__menu ul a { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 0.8rem; }
+  .nav__menu ul a::after { display: none; }
+  .nav__menu ul a.is-active { color: var(--cyan); }
+  .nav__github { margin-top: 20px; justify-content: center; min-height: 48px; }
+
+  .game__layout,
+  .hood__layout,
+  .stack__layout,
+  .repo__inner,
+  .patterns__head { grid-template-columns: minmax(0, 1fr); }
+
+  .game__intro { position: static; }
+  .game__ocean { display: none; }
+
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .steps::before {
+    top: 0; bottom: 0; left: 4px; right: auto;
+    width: 1px; height: auto;
+    background-image: linear-gradient(180deg, var(--cyan) 50%, transparent 50%);
+    background-size: 1px 10px;
+  }
+  .step { margin-top: 0 !important; padding-left: 36px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+  .step__body { padding-top: 0; }
+  .step__body::before { left: -36px; top: 6px; }
+  .step + .step .step__body::after { content: none; }
+  .step__visual { height: 220px; }
+
+  .arch__layer--presentation,
+  .arch__layer--web,
+  .arch__layer--domain { margin-left: 0; margin-right: 0; }
+}
+
+@media (max-width: 640px) {
+  .hero { align-items: flex-end; padding-bottom: 128px; }
+  .hero__veil {
+    background:
+      linear-gradient(180deg, rgba(11, 17, 32, 0.55) 0%, rgba(11, 17, 32, 0.7) 45%, var(--navy) 100%);
+  }
+  .hero__media img { object-position: 50% 30%; }
+  .hero__logo { margin-bottom: 28px; }
+  .hero__logo img { width: 44px; height: 44px; }
+  .hero__logo-text { font-size: 0.6rem; }
+  .hero__actions .btn { flex: 1 1 100%; justify-content: center; }
+  .hero__indicator { left: var(--gutter); right: auto; bottom: 68px; font-size: 0.62rem; letter-spacing: 0.14em; }
+  .hero__ticks--x span:nth-child(even) { visibility: hidden; }
+
+  .concepts li { grid-template-columns: 1fr; gap: 2px; }
+
+  .flow { clip-path: polygon(0 24px, 100% 0, 100% calc(100% - 24px), 0 100%); }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .step__body { order: -1; }
+
+  .arch__link { gap: 56px; height: 64px; }
+
+  .bento { grid-template-columns: minmax(0, 1fr); }
+  .bento > .pat { grid-column: 1 / -1; min-height: 0; }
+  .tactics { grid-template-columns: 1fr 1fr 1fr; }
+  .tactics li { padding: 10px 8px; }
+
+  .techlist li { font-size: 1.35rem; }
+  .repo__actions .btn { flex: 1 1 100%; justify-content: center; }
+
+  .footer__inner { flex-direction: column; align-items: flex-start; }
+  .footer__links { align-items: flex-start; }
+
+  .docs { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border: 0; margin: 0; }
+  .docs__split { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+/* ==========================================================================
+   REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .hero__media img { transform: scale(1.04); }
+  .arch__wire::before, .pulse span { display: none; }
+  .js .reveal { opacity: 1; transform: none; }
+}
   </style>
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+  <a class="skip-link" href="#game">Skip to content</a>
 
-  <nav class="navbar navbar-expand-lg navbar-dark navbar-portfolio sticky-top" aria-label="Navegación principal del proyecto">
-    <div class="container">
-      <button type="button" class="navbar-brand fw-bold text-white bg-transparent border-0 p-0" data-view-target="gameplay">
-        <i class="fa-solid fa-anchor icon-accent me-2" aria-hidden="true"></i>
-        The Battle Ship Board
+  <!-- ============ NAVIGATION ============ -->
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a class="nav__brand" href="#top" aria-label="The Battle Ship Board — back to top">
+        <!-- LOGO (compact): replace img/tbs-logo-mark.svg with the final isotype -->
+        <img src="img/tbs-logo-mark.svg" alt="" width="30" height="30" />
+        <span>TBSB</span>
+      </a>
+
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+        <span class="visually-hidden">Open menu</span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
       </button>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPortfolio"
-              aria-controls="navPortfolio" aria-expanded="false" aria-label="Alternar navegación">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navPortfolio">
-        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-          <li class="nav-item">
-            <button type="button" class="nav-link btn btn-link text-decoration-none px-0 btn-nav-toggle"
-                    data-view-target="gameplay" aria-pressed="true">
-              Gameplay
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="nav-link btn btn-link text-decoration-none px-0 btn-nav-toggle"
-                    data-view-target="docs" aria-pressed="false">
-              Documentación técnica
-            </button>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link px-0"
-               href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
-               target="_blank" rel="noopener noreferrer">
-              <i class="fa-brands fa-github me-1" aria-hidden="true"></i>GitHub
-            </a>
-          </li>
+
+      <nav class="nav__menu" id="nav-menu" aria-label="Project sections">
+        <ul>
+          <li><a href="#game" data-nav>Game</a></li>
+          <li><a href="#flow" data-nav>Flow</a></li>
+          <li><a href="#architecture" data-nav>Architecture</a></li>
+          <li><a href="#patterns" data-nav>Patterns</a></li>
+          <li><a href="#stack" data-nav>Stack</a></li>
         </ul>
-      </div>
-    </div>
-  </nav>
-
-  <header class="hero-play">
-    <div class="container">
-      <div class="pill-tag mb-3">
-        <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
-        Batalla Naval vs. Máquina · Tiempo real con SSE
-      </div>
-      <h1 class="display-4 fw-bold mb-3">The Battle Ship Board</h1>
-      <p class="lead text-muted-custom mb-4" style="max-width: 44rem;">
-        Armá tu océano, elegí tu flota y la táctica rival, desplegá tus barcos y atacá turno a turno
-        con actualizaciones en vivo en el navegador.
-      </p>
-
-      <div class="d-flex flex-wrap gap-3 mb-4">
-        <button type="button" id="btnShowGameplay" class="btn-play" data-view-target="gameplay">
-          <i class="fa-solid fa-play" aria-hidden="true"></i>
-          Ver gameplay
-        </button>
-        <button type="button" id="btnShowDocs" class="btn-doc" data-view-target="docs" aria-expanded="false">
-          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-          Ver documentación técnica
-        </button>
-        <a href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
-           target="_blank" rel="noopener noreferrer" class="btn-doc">
-          <i class="fa-brands fa-github" aria-hidden="true"></i>
-          Repositorio
+        <a class="nav__github" href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
         </a>
-      </div>
-
-      <div style="max-width: 28rem;">
-        <p class="small text-muted-custom mb-1">Para correr el servidor local en Windows:</p>
-        <pre class="cmd-box">mvnw.cmd spring-boot:run</pre>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <!-- VISTA POR DEFECTO: GAMEPLAY -->
-    <div id="gameplay-view" class="view-panel is-active py-5">
+  <main id="top">
+    <!-- ============ 01 · HERO ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__media" aria-hidden="true">
+        <img src="img/tbs-ocean-bow.webp" alt="" width="1304" height="856" fetchpriority="high" />
+      </div>
+      <div class="hero__veil" aria-hidden="true"></div>
+      <div class="hero__grid" aria-hidden="true"></div>
+
+      <div class="hero__ticks hero__ticks--x" aria-hidden="true">
+        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+      </div>
+
+      <div class="hero__content">
+        <!-- LOGO (primary lockup): temporary vector mark + typographic name.
+             Replace with the final "principal" logo file when available. -->
+        <div class="hero__logo reveal">
+          <img src="img/tbs-logo-mark.svg" alt="" width="64" height="64" />
+          <span class="hero__logo-text">TACTICAL NAVAL BOARD GAME</span>
+        </div>
+
+        <p class="eyebrow reveal">ACADEMIC SOFTWARE PROJECT</p>
+        <h1 class="hero__title reveal" id="hero-title">THE BATTLE<br />SHIP BOARD<span class="accent">.</span></h1>
+        <p class="hero__lead reveal">A strategic naval game built with Java, powered by object-oriented design and software engineering principles.</p>
+
+        <div class="hero__actions reveal">
+          <a class="btn btn--primary" href="#game">
+            EXPLORE THE PROJECT
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-" target="_blank" rel="noopener noreferrer">
+            VIEW ON GITHUB
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12"><path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <p class="hero__indicator" aria-label="Java, Spring Boot, Design Patterns">
+        <span class="hero__indicator-line" aria-hidden="true"></span>
+        JAVA · SPRING BOOT · DESIGN PATTERNS
+      </p>
+    </section>
+
+    <!-- ============ 02 · THE GAME ============ -->
+    <section class="game" id="game" aria-labelledby="game-title">
+      <div class="container game__layout">
+        <div class="game__intro">
+          <p class="label reveal"><span>01</span> / THE EXPERIENCE</p>
+          <h2 class="title reveal" id="game-title">A CLASSIC GAME.<br /><span class="muted">A NEW CHALLENGE.</span></h2>
+          <p class="lead reveal">Configure your fleet, deploy your ships and challenge an adaptive machine opponent in a turn-based naval battle.</p>
+
+          <ol class="concepts reveal">
+            <li><b>CONFIGURE</b><span>Define your board and fleet.</span></li>
+            <li><b>DEPLOY</b><span>Position your ships strategically.</span></li>
+            <li><b>BATTLE</b><span>Take turns and outsmart the opponent.</span></li>
+          </ol>
+
+          <figure class="game__ocean reveal" aria-hidden="true">
+            <img src="img/tbs-ocean-aerial.webp" alt="" width="321" height="438" loading="lazy" />
+          </figure>
+        </div>
+
+        <div class="game__stage reveal">
+          <div class="stage__head">
+            <h3 class="stage__title">THE BATTLE IN ACTION.</h3>
+            <p class="stage__sub">Real gameplay. Real decisions. Real implementation.</p>
+          </div>
+
+          <div class="frame">
+            <span class="frame__corner frame__corner--tl" aria-hidden="true"></span>
+            <span class="frame__corner frame__corner--tr" aria-hidden="true"></span>
+            <span class="frame__corner frame__corner--bl" aria-hidden="true"></span>
+            <span class="frame__corner frame__corner--br" aria-hidden="true"></span>
+            <video id="gameplayVideo" class="frame__video" controls muted loop playsinline preload="metadata"
+                   poster="img/tbs-battle-poster.jpg"
+                   aria-label="Gameplay demo: fleet deployment, combat, victory and the operations room">
+              <source src="battle.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+
+          <ul class="stage__notes" aria-label="Gameplay details">
+            <li><span class="dot" aria-hidden="true"></span>Board from 6×6 to 12×12</li>
+            <li><span class="dot" aria-hidden="true"></span>Live updates via SSE</li>
+            <li><span class="dot dot--violet" aria-hidden="true"></span>Machine tactics: sequential, spiral, hunt &amp; attack</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 · HOW IT WORKS ============ -->
+    <section class="flow" id="flow" aria-labelledby="flow-title">
       <div class="container">
-        <h2 class="h4 fw-bold mb-4">Cómo se juega en 3 pasos</h2>
-        <div class="row g-4 mb-5">
-          <div class="col-md-4">
-            <div class="card-step">
-              <div class="h5 fw-bold"><i class="fa-solid fa-sliders icon-accent me-2" aria-hidden="true"></i>1. Prepará la batalla</div>
-              <p class="small text-muted-custom mb-0">
-                Definí el tamaño del tablero (6×6 a 12×12), la cantidad de barcos y la táctica de la máquina
-                (secuencial, espiral o caza y ataque).
-              </p>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="card-step">
-              <div class="h5 fw-bold"><i class="fa-solid fa-ship icon-accent me-2" aria-hidden="true"></i>2. Desplegá tu flota</div>
-              <p class="small text-muted-custom mb-0">
-                Ubicalos en tu tablero respetando orientación, límites y separación entre barcos; el rival arma el suyo al azar.
-              </p>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="card-step">
-              <div class="h5 fw-bold"><i class="fa-solid fa-explosion icon-accent me-2" aria-hidden="true"></i>3. Librá el combate</div>
-              <p class="small text-muted-custom mb-0">
-                Dispará a las aguas enemigas por rondas, seguí impactos y hundimientos en tiempo real y consultá estadísticas.
-              </p>
-            </div>
-          </div>
-        </div>
+        <header class="flow__head">
+          <p class="label reveal"><span>02</span> / GAME FLOW</p>
+          <h2 class="title reveal" id="flow-title">THREE STEPS.<br /><span class="muted">ONE BATTLEFIELD.</span></h2>
+        </header>
 
-        <section id="gameplay" class="video-frame-card">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-              <h2 class="h5 fw-bold mb-1">Demo en acción: despliegue, combate y victoria</h2>
-              <p class="small text-muted-custom mb-0">
-                Recorrido desde el despliegue de la flota hasta la victoria y la vista de Sala de Operaciones.
-              </p>
-            </div>
-            <button type="button" class="btn-doc py-2 px-3 small" data-view-target="docs">
-              <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-              Ver documentación técnica
-            </button>
-          </div>
-
-          <video id="gameplayVideo" class="gameplay-video" controls muted loop playsinline preload="metadata">
-            <source src="battle.mp4" type="video/mp4" />
-            Tu navegador no soporta la reproducción de video HTML5.
-          </video>
-        </section>
-      </div>
-    </div>
-
-    <!-- VISTA ALTERNABLE: DOCUMENTACIÓN TÉCNICA -->
-    <div id="docs-view" class="view-panel" aria-hidden="true">
-      <div class="container pt-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom"
-             style="border-color: var(--border-subtle) !important;">
-          <span class="pill-tag">
-            <i class="fa-solid fa-code" aria-hidden="true"></i>
-            Documentación técnica · Patrones de Diseño OO
-          </span>
-          <button type="button" class="btn-play py-2 px-3 small" data-view-target="gameplay">
-            <i class="fa-solid fa-play" aria-hidden="true"></i>
-            Volver al gameplay
-          </button>
-        </div>
-      </div>
-
-      <section class="docs-section">
-        <div class="container">
-          <span class="section-label">Propósito y alcance</span>
-          <h2 class="section-title h2">Resumen del proyecto</h2>
-          <div class="row g-4">
-            <div class="col-lg-8">
-              <div class="card-panel">
-                <p class="mb-3">
-                  <strong>The Battle Ship Board</strong> es una aplicación web de Batalla Naval contra una máquina en la que el usuario
-                  configura las dimensiones del océano, la composición de la flota y la táctica del oponente, despliega sus barcos
-                  en un tablero y juega rondas atacando las aguas enemigas. La aplicación muestra el estado del combate, los disparos,
-                  las bajas y las estadísticas de campaña.
-                </p>
-                <p class="mb-0 text-muted-custom">
-                  El objetivo principal del proyecto fue implementar <strong>patrones de diseño</strong> orientados a objetos,
-                  estructurar reglas de dominio y conectar el backend con vistas en tiempo real. El estado de las batallas
-                  se mantiene en memoria.
-                </p>
-              </div>
-            </div>
-            <div class="col-lg-4">
-              <div class="card-panel">
-                <h3 class="h5 mb-3">
-                  <i class="fa-solid fa-circle-info icon-accent me-2" aria-hidden="true"></i>
-                  Repositorio y demo
-                </h3>
-                <p class="small mb-2">
-                  <a href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
-                     target="_blank" rel="noopener noreferrer" class="link-light">
-                    Ver código en GitHub
-                  </a>
-                </p>
-               
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="docs-section">
-        <div class="container">
-          <span class="section-label">Tecnologías detectadas</span>
-          <h2 class="section-title h2">Stack tecnológico</h2>
-          <div class="row g-4">
-            <div class="col-md-6 col-lg-4">
-              <div class="card-panel">
-                <h3 class="h5"><i class="fa-solid fa-server icon-accent me-2" aria-hidden="true"></i>Backend y runtime</h3>
-                <ul class="list-unstyled text-muted-custom small mb-0">
-                  <li class="mb-1">• Java 25 y Maven Wrapper (<code>mvnw</code> / <code>mvnw.cmd</code>)</li>
-                  <li class="mb-1">• Spring Boot 4.1.1 y Spring WebMVC (endpoints REST)</li>
-                  <li class="mb-1">• Spring Boot Actuator y Lombok</li>
-                  <li>• Estado en memoria (sin base de datos detectada)</li>
-                </ul>
-              </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-              <div class="card-panel">
-                <h3 class="h5"><i class="fa-solid fa-desktop icon-accent me-2" aria-hidden="true"></i>Frontend web</h3>
-                <ul class="list-unstyled text-muted-custom small mb-0">
-                  <li class="mb-1">• HTML, CSS y JavaScript vanilla con módulos ES</li>
-                  <li class="mb-1">• <code>Fetch</code> para envío de comandos HTTP</li>
-                  <li class="mb-1">• Server-Sent Events (SSE) para tiempo real</li>
-                  <li>• Sin frameworks frontend (como React o Vue)</li>
-                </ul>
-              </div>
-            </div>
-            <div class="col-md-12 col-lg-4">
-              <div class="card-panel">
-                <h3 class="h5"><i class="fa-solid fa-vial-circle-check icon-accent me-2" aria-hidden="true"></i>Pruebas</h3>
-                <ul class="list-unstyled text-muted-custom small mb-0">
-                  <li class="mb-1">• JUnit 5</li>
-                  <li class="mb-1">• Spring Boot Test</li>
-                  <li>• AssertJ en <code>src/test/java/</code></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="docs-section">
-        <div class="container">
-          <span class="section-label">Diseño y patrones</span>
-          <h2 class="section-title h2">Arquitectura en capas y patrones de diseño</h2>
-
-          <div class="card-panel mb-4">
-            <h3 class="h5 mb-3">Flujo general entre capas</h3>
-            <div class="text-center overflow-auto">
-              <svg viewBox="0 0 820 130" width="100%" style="max-width: 820px; height: auto;"
-                   role="img" aria-label="Diagrama de capas: Frontend con Fetch y SSE, Capa Web con Presentadores y Commands, y Dominio en Java">
-                <rect x="10" y="20" width="230" height="90" rx="12" fill="#101a38" stroke="#8b5cf6" stroke-width="1.5" />
-                <text x="125" y="52" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Frontend (static/)</text>
-                <text x="125" y="74" fill="#94a3b8" font-size="11" text-anchor="middle">JS Modules · Fetch · SSE</text>
-                <text x="125" y="92" fill="#c4b5fd" font-size="11" text-anchor="middle">BattleShipBoard.js</text>
-
-                <line x1="240" y1="50" x2="295" y2="50" stroke="#8b5cf6" stroke-width="2" />
-                <polygon points="295,45 305,50 295,55" fill="#8b5cf6" />
-                <text x="272" y="38" fill="#cbd5e1" font-size="10" text-anchor="middle">HTTP</text>
-
-                <line x1="305" y1="82" x2="250" y2="82" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" />
-                <polygon points="250,77 240,82 250,87" fill="#38bdf8" />
-                <text x="272" y="102" fill="#94a3b8" font-size="10" text-anchor="middle">SSE</text>
-
-                <rect x="305" y="20" width="230" height="90" rx="12" fill="#101a38" stroke="#8b5cf6" stroke-width="1.5" />
-                <text x="420" y="52" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Capa Web (Obg/DDA)</text>
-                <text x="420" y="74" fill="#94a3b8" font-size="11" text-anchor="middle">Presentadores · Commands</text>
-                <text x="420" y="92" fill="#c4b5fd" font-size="11" text-anchor="middle">ConexionNavegador · DTOs</text>
-
-                <line x1="535" y1="65" x2="590" y2="65" stroke="#8b5cf6" stroke-width="2" />
-                <polygon points="590,60 600,65 590,70" fill="#8b5cf6" />
-
-                <rect x="600" y="20" width="210" height="90" rx="12" fill="#101a38" stroke="#8b5cf6" stroke-width="1.5" />
-                <text x="705" y="52" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">Dominio (classes/)</text>
-                <text x="705" y="74" fill="#94a3b8" font-size="11" text-anchor="middle">Batalla · Oceano · Flota</text>
-                <text x="705" y="92" fill="#c4b5fd" font-size="11" text-anchor="middle">Estados · Tácticas · Fachada</text>
+        <ol class="steps">
+          <li class="step reveal">
+            <div class="step__visual step__visual--config" aria-hidden="true">
+              <!-- No real capture of the configuration screen exists in the project assets:
+                   this schematic shows the real board range (6×6 to 12×12). -->
+              <svg viewBox="0 0 200 200" class="config-svg">
+                <rect x="40" y="40" width="120" height="120" class="cfg cfg--max"/>
+                <rect x="70" y="70" width="60" height="60" class="cfg cfg--min"/>
+                <g class="cfg-grid">
+                  <path d="M50 40v120M60 40v120M70 40v120M80 40v120M90 40v120M100 40v120M110 40v120M120 40v120M130 40v120M140 40v120M150 40v120"/>
+                  <path d="M40 50h120M40 60h120M40 70h120M40 80h120M40 90h120M40 100h120M40 110h120M40 120h120M40 130h120M40 140h120M40 150h120"/>
+                </g>
+                <text x="160" y="32" text-anchor="end">12×12</text>
+                <text x="130" y="64" text-anchor="end" class="cfg-min-label">6×6</text>
               </svg>
             </div>
+            <div class="step__body">
+              <span class="step__num">01</span>
+              <h3>CONFIGURE</h3>
+              <p>Set the board dimensions and prepare your fleet.</p>
+            </div>
+          </li>
+
+          <li class="step reveal">
+            <div class="step__visual">
+              <img src="img/tbs-shot-deploy-board.webp" alt="Deployment screen: three destroyers placed horizontally on the player's board" width="372" height="390" loading="lazy" />
+            </div>
+            <div class="step__body">
+              <span class="step__num">02</span>
+              <h3>DEPLOY</h3>
+              <p>Place your ships and get ready for battle.</p>
+            </div>
+          </li>
+
+          <li class="step reveal">
+            <div class="step__visual">
+              <img src="img/tbs-shot-battle-board.webp" alt="Battle screen: board with hits, misses and sunk ships during combat" width="454" height="810" loading="lazy" />
+            </div>
+            <div class="step__body">
+              <span class="step__num">03</span>
+              <h3>BATTLE</h3>
+              <p>Attack, adapt and compete against the machine.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 04 · UNDER THE HOOD ============ -->
+    <section class="hood" id="architecture" aria-labelledby="hood-title">
+      <div class="hood__blueprint" aria-hidden="true"></div>
+      <div class="container hood__layout">
+        <header class="hood__head">
+          <p class="label reveal"><span>03</span> / SOFTWARE ENGINEERING</p>
+          <h2 class="title reveal" id="hood-title">BEYOND<br />THE GAME.</h2>
+          <p class="lead reveal">Behind every move, a structured system handles the logic, communication and rules of the game.</p>
+          <p class="hood__closing reveal">DESIGNED WITH STRUCTURE.<br />BUILT WITH PURPOSE.</p>
+        </header>
+
+        <div class="arch" role="img" aria-label="Three-layer architecture. Presentation layer (HTML, CSS and JavaScript modules) sends commands over HTTP with Fetch to the Web/Application layer (REST presenters, commands, DTOs) and receives live updates through Server-Sent Events. The Web layer calls the Domain layer (Java classes) through the Facade.">
+          <div class="arch__layer arch__layer--presentation reveal">
+            <div class="arch__meta"><span class="arch__idx">L1</span><code>resources/static/</code></div>
+            <h3>PRESENTATION LAYER</h3>
+            <p>User interface and interaction.</p>
+            <ul class="chips">
+              <li>HTML · CSS</li><li>BattleShipBoard.js</li><li>CommandDispatcher.js</li><li>SSECommandDispatcher.js</li>
+            </ul>
           </div>
 
-          <div class="row g-4 mb-4">
-            <div class="col-lg-4">
-              <div class="card-panel">
-                <h3 class="h5"><i class="fa-solid fa-chess-knight icon-accent me-2" aria-hidden="true"></i>1. Dominio (<code>classes/</code>)</h3>
-                <ul class="list-unstyled small text-muted-custom mb-0">
-                  <li class="mb-1">• <strong>Batalla, Ronda, Disparo, ResultadoDisparo:</strong> rondas, ataques y resultados (<code>AGUA</code>, <code>TOCADO</code>, <code>HUNDIDO</code>).</li>
-                  <li class="mb-1">• <strong>Oceano, Celda, Barco, TipoBarco, Flota, CantidadPorTipo, Configuracion:</strong> matriz, colocación, hundimiento y validación de flota.</li>
-                  <li class="mb-1">• <strong>Bando, Jugador, Humano, Maquina:</strong> selección manual o automatizada de objetivos.</li>
-                  <li>• <strong>Fachada, SistemaBatallas, SistemaBarcos, SistemaJugadores:</strong> acceso centralizado, partidas en memoria, catálogo y creación de jugadores.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="col-lg-4">
-              <div class="card-panel">
-                <h3 class="h5"><i class="fa-solid fa-globe icon-accent me-2" aria-hidden="true"></i>2. Capa web (<code>Obg/DDA/</code>)</h3>
-                <ul class="list-unstyled small text-muted-custom mb-0">
-                  <li class="mb-1">• <strong>BatallaNavalApplication:</strong> punto de entrada Spring Boot.</li>
-                  <li class="mb-1">• <strong>Presentadores REST:</strong> <code>PresentadorSalaOperaciones</code>, <code>PresentadorPrepararBatalla</code>, <code>PresentadorDespliegueFlota</code> y <code>PresentadorLibrarBatalla</code>.</li>
-                  <li class="mb-1">• <strong>Command y Commands:</strong> respuestas estructuradas como lista de comandos nombrados para el navegador.</li>
-                  <li>• <strong>ConexionNavegador, GlobalExceptionHandler y DTOs:</strong> gestión SSE, traducción de excepciones y transporte de datos.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="col-lg-4">
-              <div class="card-panel">
-                <h3 class="h5"><i class="fa-solid fa-window-restore icon-accent me-2" aria-hidden="true"></i>3. Frontend (<code>resources/static/</code>)</h3>
-                <ul class="list-unstyled small text-muted-custom mb-0">
-                  <li class="mb-1">• <strong>Páginas:</strong> <code>sala-operaciones.html</code>, <code>preparar-batalla.html</code>, <code>desplegar-flota.html</code>, <code>librar-batalla.html</code> y <code>tablero-demo.html</code>.</li>
-                  <li class="mb-1">• <strong>BattleShipBoard.js:</strong> construye y actualiza las cuadrículas de forma reutilizable.</li>
-                  <li class="mb-1">• <strong>CommandDispatcher.js:</strong> envía formularios por <code>Fetch</code> y enruta comandos a <em>handlers</em> explícitos.</li>
-                  <li>• <strong>SSECommandDispatcher.js, utilesVista.js, CSS e <code>img/</code>:</strong> actualizaciones en tiempo real y recursos visuales.</li>
-                </ul>
-              </div>
-            </div>
+          <div class="arch__link" aria-hidden="true">
+            <span class="arch__wire arch__wire--down"><em>HTTP · Fetch</em></span>
+            <span class="arch__wire arch__wire--up"><em>SSE</em></span>
           </div>
 
-          <div class="card-panel">
-            <h3 class="h5 mb-3">
-              <i class="fa-solid fa-layer-group icon-accent me-2" aria-hidden="true"></i>
-              Patrones de diseño presentes en el código
-            </h3>
-            <div class="row g-3 small">
-              <div class="col-md-6">
-                <p class="mb-1"><strong>State:</strong> <code>EstadoBatalla</code>, <code>EnPreparacionEstado</code>, <code>EnCombateEstado</code>, <code>GanadaEstado</code> y <code>PerdidaEstado</code> modelan el ciclo de vida de la batalla.</p>
-                <p class="mb-1"><strong>Strategy:</strong> <code>Tactica</code>, <code>TacticaSecuencial</code>, <code>TacticaEspiral</code> y <code>TacticaCazaYAtaque</code> permiten intercambiar la táctica de la máquina.</p>
-                <p class="mb-0"><strong>Factory:</strong> <code>FabricaTacticas</code> y <code>FabricaEstadosBatalla</code> encapsulan la creación de tácticas y estados.</p>
-              </div>
-              <div class="col-md-6">
-                <p class="mb-1"><strong>Observer:</strong> <code>Observable</code>, <code>Observador</code> y <code>Evento</code> notifican cambios de batalla y campaña; los presentadores propagan novedades por SSE.</p>
-                <p class="mb-1"><strong>Facade:</strong> <code>Fachada</code> expone acceso unificado sobre <code>SistemaBatallas</code> y <code>SistemaBarcos</code>.</p>
-                <p class="mb-0"><strong>Template Method:</strong> <code>Jugador</code> fija el flujo general del ataque y delega la selección de objetivo.</p>
-              </div>
-            </div>
+          <div class="arch__layer arch__layer--web reveal">
+            <div class="arch__meta"><span class="arch__idx">L2</span><code>Obg/DDA/</code></div>
+            <h3>WEB / APPLICATION LAYER</h3>
+            <p>Requests, commands and communication.</p>
+            <ul class="chips">
+              <li>REST presenters</li><li>Command · Commands</li><li>ConexionNavegador</li><li>DTOs</li>
+            </ul>
           </div>
-        </div>
-      </section>
 
-      <section class="docs-section">
-        <div class="container">
-          <span class="section-label">Dominio y tablero</span>
-          <h2 class="section-title h2">Reglas de juego, coordenadas y rondas</h2>
+          <div class="arch__link arch__link--single" aria-hidden="true">
+            <span class="arch__wire arch__wire--down"><em>Fachada</em></span>
+          </div>
 
-          <div class="row g-4 mb-4">
-            <div class="col-lg-6">
-              <div class="card-panel">
-                <h3 class="h5 mb-2">Coordenadas 0-indexed y disposición visual</h3>
-                <p class="small text-muted-custom">
-                  Internamente son enteros <strong>0-indexed</strong>: <code>fila</code> entre <code>0</code> y <code>filas - 1</code> y
-                  <code>columna</code> entre <code>0</code> y <code>columnas - 1</code> en <code>celdas[fila][columna]</code>.
-                  Visualmente, la <strong>columna 0</strong> está a la izquierda y la <strong>fila 0</strong> en la parte inferior:
-                </p>
-                <div class="grid-visual" aria-label="Ejemplo visual de índices 0-indexed con fila 0 abajo y columna 0 a la izquierda">
-                  <div class="grid-cell">(2,0)</div>
-                  <div class="grid-cell">(2,1)</div>
-                  <div class="grid-cell">(2,2)</div>
-                  <div class="grid-cell">(2,3)</div>
-                  <div class="grid-cell">(1,0)</div>
-                  <div class="grid-cell">(1,1)</div>
-                  <div class="grid-cell">(1,2)</div>
-                  <div class="grid-cell">(1,3)</div>
-                  <div class="grid-cell cell-origin">(0,0)</div>
-                  <div class="grid-cell">(0,1)</div>
-                  <div class="grid-cell">(0,2)</div>
-                  <div class="grid-cell">(0,3)</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-6">
-              <div class="card-panel">
-                <h3 class="h5 mb-2">Flota, validación y rondas</h3>
-                <ul class="list-unstyled small text-muted-custom mb-0">
-                  <li class="mb-1">• <strong>Dimensiones y flota:</strong> océano de <code>6×6</code> a <code>12×12</code>; tipos Portaaviones (5), Acorazado (4), Crucero (3), Submarino (2) y Destructor (1), de <code>0</code> a <code>6</code> por tipo, al menos <code>1</code> barco y densidad menor al <code>25%</code>.</li>
-                  <li class="mb-1">• <strong>Colocación:</strong> horizontales por columnas y verticales por filas, sin salir del tablero ni solaparse o tocarse en diagonal; el rival ubica su flota al azar.</li>
-                  <li class="mb-1">• <strong>Rondas y estados:</strong> inicia en <strong>En preparación</strong>, pasa a <strong>En combate</strong> y termina en <strong>Ganada</strong> o <strong>Perdida</strong>; en cada ronda dispara primero el humano y luego la máquina con su táctica (<code>TacticaSecuencial</code>, <code>TacticaEspiral</code> o <code>TacticaCazaYAtaque</code>), salvo si ya hundió toda la flota rival.</li>
-                  <li>• <strong>Excepciones:</strong> <code>OceanoException</code>, <code>BarcoException</code> y <code>BatallaException</code>.</li>
-                </ul>
-              </div>
-            </div>
+          <div class="arch__layer arch__layer--domain reveal">
+            <div class="arch__meta"><span class="arch__idx">L3</span><code>classes/</code></div>
+            <h3>DOMAIN LAYER</h3>
+            <p>Business rules, game logic and domain objects.</p>
+            <ul class="chips">
+              <li>Batalla</li><li>Oceano</li><li>Flota</li><li>Jugador</li><li>States</li><li>Tactics</li>
+            </ul>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="docs-section">
-        <div class="container">
-          <span class="section-label">Organización y ejecución</span>
-          <h2 class="section-title h2">Estructura, comandos y puntos destacados</h2>
-          <div class="row g-4 mb-4">
-            <div class="col-lg-6">
-              <div class="card-panel">
-                <h3 class="h5 mb-3">Estructura del proyecto</h3>
-                <pre class="code-box">pom.xml, mvnw, mvnw.cmd
-src/main/java/classes/              # Dominio, reglas, estados y tácticas
-src/main/java/Obg/DDA/presentadores/ # Arranque Spring Boot y capa web
-src/main/java/Obg/DDA/DTOs/          # Objetos de transferencia
-src/main/resources/application.properties
-src/main/resources/static/         # Páginas HTML, JS, CSS e imágenes
-src/test/java/                       # Pruebas de integración y dominio</pre>
-              </div>
+    <!-- ============ 05 · DESIGN PATTERNS ============ -->
+    <section class="patterns" id="patterns" aria-labelledby="patterns-title">
+      <div class="container">
+        <header class="patterns__head">
+          <div>
+            <p class="label reveal"><span>04</span> / OBJECT-ORIENTED DESIGN</p>
+            <h2 class="title reveal" id="patterns-title">SIX PATTERNS.<br /><span class="muted">ONE COHESIVE SYSTEM.</span></h2>
+          </div>
+          <p class="lead reveal">Design patterns applied to solve real problems within the game's architecture.</p>
+        </header>
+
+        <div class="bento">
+          <!-- STATE -->
+          <article class="pat pat--state reveal">
+            <header class="pat__head"><span class="pat__n">P/01</span><span class="pat__kind">Behavioral</span></header>
+            <h3>STATE</h3>
+            <p>Controls the different states and transitions of a battle.</p>
+            <div class="fsm" aria-label="Battle states: In preparation, In combat, then Won or Lost">
+              <span class="fsm__node">EnPreparacion</span>
+              <span class="fsm__arrow" aria-hidden="true"></span>
+              <span class="fsm__node fsm__node--live">EnCombate</span>
+              <span class="fsm__arrow fsm__arrow--split" aria-hidden="true"></span>
+              <span class="fsm__ends">
+                <span class="fsm__node fsm__node--end">Ganada</span>
+                <span class="fsm__node fsm__node--end">Perdida</span>
+              </span>
             </div>
-            <div class="col-lg-6">
-              <div class="card-panel">
-                <h3 class="h5 mb-3">Cómo ejecutar y probar</h3>
-                <p class="small text-muted-custom mb-1">Ejecutar aplicación (Windows):</p>
-                <pre class="code-box mb-2">mvnw.cmd spring-boot:run</pre>
-                <p class="small text-muted-custom mb-1">Ejecutar pruebas:</p>
-                <pre class="code-box mb-2">mvnw.cmd test</pre>
-                <p class="small text-muted-custom mb-0">
-                  URL local configurada: <code>http://127.0.0.1:8080/</code>. Pruebas de dominio e integración con JUnit 5, Spring Boot Test y AssertJ.
-                </p>
-              </div>
+            <code class="pat__code">EstadoBatalla</code>
+          </article>
+
+          <!-- STRATEGY -->
+          <article class="pat pat--strategy reveal">
+            <header class="pat__head"><span class="pat__n">P/02</span><span class="pat__kind">Behavioral</span></header>
+            <h3>STRATEGY</h3>
+            <p>Defines interchangeable machine decision-making behaviors.</p>
+            <ul class="tactics" aria-label="Available tactics">
+              <li>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h28M6 16h28M6 24h28M6 32h16" /></svg>
+                <span>Secuencial</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20h4v-6h-10v12h16v-18h-22v24h28" /></svg>
+                <span>Espiral</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9"/><path d="M20 4v8M20 28v8M4 20h8M28 20h8"/></svg>
+                <span>Caza y Ataque</span>
+              </li>
+            </ul>
+            <code class="pat__code">Tactica</code>
+          </article>
+
+          <!-- FACTORY -->
+          <article class="pat pat--factory reveal">
+            <header class="pat__head"><span class="pat__n">P/03</span><span class="pat__kind">Creational</span></header>
+            <h3>FACTORY</h3>
+            <p>Centralizes the creation of machine tactics and battle states.</p>
+            <div class="factory" aria-hidden="true">
+              <span class="factory__core"></span>
+              <span class="factory__out"></span><span class="factory__out"></span>
+            </div>
+            <code class="pat__code">FabricaTacticas · FabricaEstadosBatalla</code>
+          </article>
+
+          <!-- OBSERVER -->
+          <article class="pat pat--observer reveal">
+            <header class="pat__head"><span class="pat__n">P/04</span><span class="pat__kind">Behavioral</span></header>
+            <h3>OBSERVER</h3>
+            <p>Notifies interested components when battle and campaign events occur.</p>
+            <div class="pulse" aria-hidden="true"><span></span><span></span><span></span></div>
+            <code class="pat__code">Observable · Observador · Evento</code>
+          </article>
+
+          <!-- FACADE -->
+          <article class="pat pat--facade reveal">
+            <header class="pat__head"><span class="pat__n">P/05</span><span class="pat__kind">Structural</span></header>
+            <h3>FACADE</h3>
+            <p>Simplifies access to underlying system operations through a single entry point.</p>
+            <div class="facade" aria-hidden="true">
+              <span class="facade__front">Fachada</span>
+              <span class="facade__sys">SistemaBatallas</span>
+              <span class="facade__sys">SistemaBarcos</span>
+            </div>
+          </article>
+
+          <!-- TEMPLATE METHOD -->
+          <article class="pat pat--template reveal">
+            <header class="pat__head"><span class="pat__n">P/06</span><span class="pat__kind">Behavioral</span></header>
+            <h3>TEMPLATE METHOD</h3>
+            <p>Structures the attack algorithm while letting each player choose its target.</p>
+            <ol class="template" aria-label="Attack flow defined in Jugador">
+              <li>general attack flow <small>fixed · Jugador</small></li>
+              <li class="template__hook">target selection <small>varies · Humano | Maquina</small></li>
+            </ol>
+            <code class="pat__code">Jugador</code>
+          </article>
+        </div>
+
+        <p class="patterns__closing reveal">NOT JUST A GAME. <span>A STUDY IN SOFTWARE DESIGN.</span></p>
+      </div>
+    </section>
+
+    <!-- ============ 06 · TECHNOLOGY & REPOSITORY ============ -->
+    <section class="stack" id="stack" aria-labelledby="stack-title">
+      <div class="container stack__layout">
+        <div class="stack__intro">
+          <p class="label reveal"><span>05</span> / TECHNOLOGY STACK</p>
+          <h2 class="title reveal" id="stack-title">BUILT WITH<br />PURPOSE.</h2>
+          <p class="lead reveal">A Java-based project combining backend architecture, web technologies and automated testing.</p>
+        </div>
+
+        <ul class="techlist reveal" aria-label="Technologies">
+          <li><span class="techlist__k">Backend</span>JAVA</li>
+          <li><span class="techlist__k">Framework</span>SPRING BOOT</li>
+          <li><span class="techlist__k">Build</span>MAVEN</li>
+          <li><span class="techlist__k">Frontend</span>JAVASCRIPT</li>
+          <li><span class="techlist__k">Markup · Style</span>HTML &amp; CSS</li>
+          <li><span class="techlist__k">Testing</span>JUNIT 5</li>
+          <li><span class="techlist__k">Assertions</span>ASSERTJ</li>
+        </ul>
+      </div>
+
+      <div class="repo">
+        <div class="repo__media" aria-hidden="true">
+          <img src="img/tbs-ocean-frigate.webp" alt="" width="1314" height="826" loading="lazy" />
+        </div>
+        <div class="container repo__inner">
+          <div class="repo__copy reveal">
+            <h2 class="repo__title">EXPLORE THE CODE.</h2>
+            <p>Take a closer look at the architecture, implementation and project structure.</p>
+            <div class="repo__actions">
+              <a class="btn btn--primary" href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-" target="_blank" rel="noopener noreferrer">
+                VIEW REPOSITORY
+                <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12"><path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              </a>
+              <button class="btn btn--ghost" type="button" id="btnShowDocs" aria-haspopup="dialog" aria-controls="docs">
+                PROJECT DOCUMENTATION
+              </button>
             </div>
           </div>
 
-          <div class="notice-subtle d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <span>
-              Puntos clave: modelado de dominio, patrones State/Strategy/Factory/Observer/Facade/Template Method, <code>BattleShipBoard.js</code>, comandos y SSE.
-            </span>
-            <button type="button" class="btn-play py-2 px-3 small" data-view-target="gameplay">
-              <i class="fa-solid fa-play" aria-hidden="true"></i>
-              Volver al gameplay
-            </button>
+          <div class="terminal reveal" aria-label="Run instructions">
+            <div class="terminal__bar"><span></span><span></span><span></span><em>run locally · Windows</em></div>
+            <pre><span class="c"># start the server</span>
+<span class="p">&gt;</span> mvnw.cmd spring-boot:run
+
+<span class="c"># run the tests</span>
+<span class="p">&gt;</span> mvnw.cmd test
+
+<span class="c"># open</span>
+http://127.0.0.1:8080/</pre>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted-custom">
-      <span>Ignacio Egozcue · The Battle Ship Board</span>
-      <a href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-"
-         target="_blank" rel="noopener noreferrer" class="link-light text-decoration-none">
-        GitHub
-      </a>
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="img/tbs-logo-mark.svg" alt="" width="36" height="36" />
+        <div>
+          <strong>THE BATTLE SHIP BOARD</strong>
+          <span>A SOFTWARE ENGINEERING PROJECT.</span>
+        </div>
+      </div>
+      <p class="footer__meta">Java · Spring Boot · Object-Oriented Design</p>
+      <div class="footer__links">
+        <a href="https://github.com/Nacho20dev/DA-2026Agosto--M4B---304632---203086-" target="_blank" rel="noopener noreferrer">GITHUB REPOSITORY ↗</a>
+        <a href="index.html">← Portfolio · Ignacio Egozcue</a>
+      </div>
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- ============ TECHNICAL DOCUMENTATION (preserved from the previous page) ============ -->
+  <dialog class="docs" id="docs" aria-labelledby="docs-title">
+    <div class="docs__head">
+      <div>
+        <p class="label"><span>DOC</span> / TECHNICAL DOCUMENTATION</p>
+        <h2 id="docs-title">Project documentation</h2>
+      </div>
+      <button class="docs__close" type="button" data-close-docs aria-label="Close documentation">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+
+    <div class="docs__body">
+      <section>
+        <h3>Overview</h3>
+        <p>Naval battle web application against a machine. The user configures the ocean dimensions, the fleet composition and the opponent's tactic, deploys the ships and plays rounds attacking enemy waters. The app shows combat state, shots, casualties and campaign statistics. Battle state is kept in memory; the main goal was to apply object-oriented design patterns, structure domain rules and connect the backend with real-time views.</p>
+      </section>
+
+      <section>
+        <h3>Layers</h3>
+        <dl class="docs__dl">
+          <dt>Domain · <code>classes/</code></dt>
+          <dd><b>Batalla, Ronda, Disparo, ResultadoDisparo</b> — rounds, attacks and results (<code>AGUA</code>, <code>TOCADO</code>, <code>HUNDIDO</code>). <b>Oceano, Celda, Barco, TipoBarco, Flota, CantidadPorTipo, Configuracion</b> — grid, placement, sinking and fleet validation. <b>Bando, Jugador, Humano, Maquina</b> — manual or automated target selection. <b>Fachada, SistemaBatallas, SistemaBarcos, SistemaJugadores</b> — unified access, in-memory battles, ship catalog and player creation.</dd>
+          <dt>Web layer · <code>Obg/DDA/</code></dt>
+          <dd><b>BatallaNavalApplication</b> — Spring Boot entry point. <b>REST presenters</b> — <code>PresentadorSalaOperaciones</code>, <code>PresentadorPrepararBatalla</code>, <code>PresentadorDespliegueFlota</code>, <code>PresentadorLibrarBatalla</code>. <b>Command / Commands</b> — responses as a list of named commands for the browser. <b>ConexionNavegador, GlobalExceptionHandler, DTOs</b> — SSE handling, exception translation and data transport.</dd>
+          <dt>Frontend · <code>resources/static/</code></dt>
+          <dd>Pages <code>sala-operaciones.html</code>, <code>preparar-batalla.html</code>, <code>desplegar-flota.html</code>, <code>librar-batalla.html</code>, <code>tablero-demo.html</code>. <b>BattleShipBoard.js</b> builds and updates the grids; <b>CommandDispatcher.js</b> submits forms via <code>Fetch</code> and routes commands to handlers; <b>SSECommandDispatcher.js</b> and <b>utilesVista.js</b> handle real-time updates.</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Patterns in the code</h3>
+        <ul>
+          <li><b>State</b> — <code>EstadoBatalla</code>, <code>EnPreparacionEstado</code>, <code>EnCombateEstado</code>, <code>GanadaEstado</code>, <code>PerdidaEstado</code> model the battle lifecycle.</li>
+          <li><b>Strategy</b> — <code>Tactica</code>, <code>TacticaSecuencial</code>, <code>TacticaEspiral</code>, <code>TacticaCazaYAtaque</code> make the machine's tactic interchangeable.</li>
+          <li><b>Factory</b> — <code>FabricaTacticas</code> and <code>FabricaEstadosBatalla</code> encapsulate the creation of tactics and states.</li>
+          <li><b>Observer</b> — <code>Observable</code>, <code>Observador</code>, <code>Evento</code> notify battle and campaign changes; presenters push updates via SSE.</li>
+          <li><b>Facade</b> — <code>Fachada</code> provides unified access over <code>SistemaBatallas</code> and <code>SistemaBarcos</code>.</li>
+          <li><b>Template Method</b> — <code>Jugador</code> fixes the general attack flow and delegates target selection.</li>
+        </ul>
+      </section>
+
+      <section class="docs__split">
+        <div>
+          <h3>Rules &amp; coordinates</h3>
+          <ul>
+            <li><b>Board &amp; fleet:</b> ocean from <code>6×6</code> to <code>12×12</code>; Aircraft carrier (5), Battleship (4), Cruiser (3), Submarine (2), Destroyer (1); <code>0</code>–<code>6</code> per type, at least <code>1</code> ship and density below <code>25%</code>.</li>
+            <li><b>Placement:</b> horizontal by columns, vertical by rows; no leaving the board, overlapping or touching diagonally. The opponent places its fleet at random.</li>
+            <li><b>Rounds &amp; states:</b> starts <em>En preparación</em>, moves to <em>En combate</em>, ends <em>Ganada</em> or <em>Perdida</em>. Each round the human fires first, then the machine with its tactic — unless the whole enemy fleet is already sunk.</li>
+            <li><b>Coordinates:</b> 0-indexed <code>celdas[fila][columna]</code>; column 0 on the left, row 0 at the bottom.</li>
+            <li><b>Exceptions:</b> <code>OceanoException</code>, <code>BarcoException</code>, <code>BatallaException</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Structure</h3>
+          <pre class="docs__code">pom.xml, mvnw, mvnw.cmd
+src/main/java/classes/               # domain, rules, states, tactics
+src/main/java/Obg/DDA/presentadores/ # Spring Boot entry + web layer
+src/main/java/Obg/DDA/DTOs/          # transfer objects
+src/main/resources/application.properties
+src/main/resources/static/           # HTML, JS, CSS, images
+src/test/java/                       # domain &amp; integration tests</pre>
+          <h3>Run &amp; test</h3>
+          <pre class="docs__code">mvnw.cmd spring-boot:run
+mvnw.cmd test
+# http://127.0.0.1:8080/</pre>
+          <p class="docs__note">Domain and integration tests with JUnit 5, Spring Boot Test and AssertJ. Also uses Spring WebMVC, Spring Boot Actuator and Lombok.</p>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
   <script>
-    (function () {
-      const gameplayView = document.getElementById('gameplay-view');
-      const docsView = document.getElementById('docs-view');
-      const triggers = document.querySelectorAll('[data-view-target]');
-      const video = document.getElementById('gameplayVideo');
+/* The Battle Ship Board — presentation page behaviour (vanilla JS, no dependencies) */
+(function () {
+  'use strict';
 
-      function setActiveView(viewName) {
-        const showDocs = viewName === 'docs';
+  const nav = document.getElementById('nav');
+  const toggle = nav.querySelector('.nav__toggle');
+  const navLinks = Array.from(nav.querySelectorAll('[data-nav]'));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-        gameplayView.classList.toggle('is-active', !showDocs);
-        gameplayView.setAttribute('aria-hidden', String(showDocs));
+  /* ---------- Navbar: solid background after scrolling ---------- */
+  function updateNavState() {
+    nav.classList.toggle('is-scrolled', window.scrollY > 24);
+  }
+  updateNavState();
+  window.addEventListener('scroll', updateNavState, { passive: true });
 
-        docsView.classList.toggle('is-active', showDocs);
-        docsView.setAttribute('aria-hidden', String(!showDocs));
+  /* ---------- Mobile menu ---------- */
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('.visually-hidden').textContent = open ? 'Close menu' : 'Open menu';
+  }
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  nav.querySelectorAll('.nav__menu a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
 
-        if (showDocs && video && !video.paused) {
-          video.pause();
-        }
+  /* ---------- Active section indicator ---------- */
+  const sections = navLinks
+    .map((link) => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
 
-        triggers.forEach((btn) => {
-          const target = btn.getAttribute('data-view-target');
-          if (btn.hasAttribute('aria-pressed')) {
-            btn.setAttribute('aria-pressed', String(target === viewName));
-          }
-          if (btn.id === 'btnShowDocs') {
-            btn.setAttribute('aria-expanded', String(showDocs));
-          }
-        });
-
-        const destination = showDocs ? docsView : gameplayView;
-        const navHeight = document.querySelector('.navbar')?.offsetHeight || 64;
-        const top = destination.getBoundingClientRect().top + window.scrollY - navHeight;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      }
-
-      triggers.forEach((btn) => {
-        btn.addEventListener('click', (event) => {
-          event.preventDefault();
-          const target = btn.getAttribute('data-view-target');
-          if (target) {
-            setActiveView(target);
-          }
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = '#' + entry.target.id;
+        navLinks.forEach((link) => {
+          const active = link.getAttribute('href') === id;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
         });
       });
-    })();
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((s) => spy.observe(s));
+
+    // Clear the indicator while the hero is on screen
+    const hero = document.querySelector('.hero');
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        navLinks.forEach((l) => { l.classList.remove('is-active'); l.removeAttribute('aria-current'); });
+      }
+    }, { threshold: 0.5 }).observe(hero);
+  }
+
+  /* ---------- Progressive reveal ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+
+  if (!('IntersectionObserver' in window) || reduceMotion.matches) {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    // small stagger for siblings revealed together
+    revealEls.forEach((el) => {
+      const siblings = Array.from(el.parentElement.children).filter((c) => c.classList.contains('reveal'));
+      const index = siblings.indexOf(el);
+      if (index > 0) el.style.setProperty('--d', Math.min(index * 0.08, 0.4) + 's');
+    });
+
+    const revealer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+
+    revealEls.forEach((el) => revealer.observe(el));
+  }
+
+  /* ---------- Gameplay video: pause when off-screen ---------- */
+  const video = document.getElementById('gameplayVideo');
+  if (video && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && !video.paused) video.pause();
+    }, { threshold: 0.15 }).observe(video);
+  }
+
+  /* ---------- Technical documentation dialog ---------- */
+  const docs = document.getElementById('docs');
+  const openDocs = document.getElementById('btnShowDocs');
+
+  if (docs && openDocs) {
+    openDocs.addEventListener('click', () => {
+      if (video && !video.paused) video.pause();
+      if (typeof docs.showModal === 'function') {
+        docs.showModal();
+      } else {
+        docs.setAttribute('open', '');
+      }
+      openDocs.setAttribute('aria-expanded', 'true');
+    });
+
+    docs.querySelectorAll('[data-close-docs]').forEach((btn) =>
+      btn.addEventListener('click', () => docs.close ? docs.close() : docs.removeAttribute('open'))
+    );
+
+    // close when clicking the backdrop
+    docs.addEventListener('click', (e) => {
+      if (e.target === docs) docs.close();
+    });
+
+    docs.addEventListener('close', () => {
+      openDocs.setAttribute('aria-expanded', 'false');
+      openDocs.focus();
+    });
+
+    // deep link: proyecto-tbs.html#docs opens the documentation directly
+    if (window.location.hash === '#docs') openDocs.click();
+  }
+})();
   </script>
 </body>
 </html>
