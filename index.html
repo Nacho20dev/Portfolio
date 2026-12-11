@@ -155,7 +155,9 @@ body.ready .hw{opacity:1;transform:none}
 .gal{position:relative;height:560vh}
 .gs{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--k)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.g-mobile-shot{display:none}
+.g-mobile-shot{display:block;position:absolute;left:50%;top:50%;width:min(34vw,520px);height:70svh;translate:-50% -50%;z-index:2;pointer-events:none;opacity:1;scale:1;filter:blur(0);transition:opacity .32s var(--ease),scale .55s var(--ease),filter .32s var(--ease)}
+.g-mobile-shot.switching{opacity:0;scale:.985;filter:blur(7px)}
+.g-mobile-shot img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 24px 55px rgba(0,0,0,.5))}
 .g-ttl{position:absolute;left:var(--pad);top:84px;z-index:3;pointer-events:none}
 .g-ttl h2{font:400 clamp(2.6rem,7vw,7rem)/.86 var(--disp);text-transform:uppercase}
 .g-ttl .mono{color:var(--o);display:block;margin-bottom:10px}
@@ -229,14 +231,12 @@ html.calm .hs{position:relative;height:100svh;min-height:560px}
 html.calm .h-sq{scale:1}html.calm .h-egz{translate:0 0}
 html.calm .rl>span{transition-duration:.8s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.rl>span{transform:none}.rv{opacity:1;transform:none}.pers .pic .fr{clip-path:none}.h-photo img{clip-path:none}.hw{opacity:1;transform:none}}
-@media(max-width:800px){.hs{--F:37vw}.scrollcue{display:none!important}.h-photo{height:auto;width:86vw;top:74px}.h-egz{writing-mode:horizontal-tb;rotate:none;right:auto;left:var(--pad);top:auto;bottom:calc(var(--F)*.86 + 26px);font-size:17vw;translate:calc(var(--hp,0)*-45vw) 0}.h-meta{top:calc(74px + 79.6vw + 18px);max-width:70vw}.nav{padding-right:calc(var(--pad) + 56px)}}
+@media(max-width:800px){.hs{--F:37vw}.scrollcue{display:none!important}.h-photo{height:auto;width:86vw;top:74px}.h-egz{writing-mode:horizontal-tb;rotate:none;right:auto;left:var(--pad);top:auto;bottom:calc(var(--F)*.86 + 26px);font-size:17vw;translate:calc(var(--hp,0)*-45vw) 0}.h-meta{top:calc(74px + 79.6vw + 18px);max-width:70vw}.nav{padding:10px calc(var(--pad) + 56px) 10px var(--pad)}.mono-ie{width:32px}.g-ttl{top:72px}}
 .g-nav{display:none}
 @media(max-width:800px){
  .gal{height:100svh}
  #cv{opacity:0}
- .g-mobile-shot{display:block;position:absolute;left:50%;top:50%;width:min(78vw,460px);height:68svh;translate:-50% -50%;z-index:2;pointer-events:none;opacity:1;scale:1;filter:blur(0);transition:opacity .32s var(--ease),scale .55s var(--ease),filter .32s var(--ease)}
- .g-mobile-shot.switching{opacity:0;scale:.985;filter:blur(7px)}
- .g-mobile-shot img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 24px 55px rgba(0,0,0,.5))}
+ .g-mobile-shot{width:min(78vw,460px);height:68svh}
  .g-hint{display:none}
  .g-nav{display:flex;justify-content:space-between;position:absolute;left:10px;right:10px;top:50%;translate:0 -50%;z-index:4;pointer-events:none}
  .g-nav button{width:52px;height:52px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(8,8,8,.48);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:400 0/0 var(--mono);cursor:pointer;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.24);position:relative}
@@ -323,7 +323,7 @@ html.calm .rl>span{transition-duration:.8s}
 <section class="gal" id="galeria" aria-label="Galería de proyectos">
   <div class="gs">
     <canvas id="cv" aria-hidden="true"></canvas>
-    <picture class="g-mobile-shot" id="g-mobile-shot"><source id="g-mobile-source" type="image/webp"><img alt="" loading="eager"></picture>
+    <picture class="g-mobile-shot" id="g-mobile-shot"><img src="img/goalify.png" alt="Captura de Goalify Salud" loading="eager"></picture>
     <div class="g-ttl"><span class="mono">[04] Proyectos</span><h2>Galería</h2></div>
     <div class="g-cap" id="cap" aria-live="polite"><span class="mono" id="cn">01 / 03</span><h3 id="cname"></h3><span class="mono" id="ccat" style="color:#fff"></span><p id="ctxt" style="margin-top:8px"></p><a id="clink" href="#">Abrir proyecto <span aria-hidden="true">→</span></a></div>
     <div class="g-dots" id="dots" aria-hidden="true"></div>
@@ -434,12 +434,12 @@ async function gallery(){
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
   const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xff4b0b,size:.045,transparent:true,opacity:.8,depthWrite:false}));S.add(pts);
   /* estado */
-  const cap=$('#cap'),cn=$('#cn'),cname=$('#cname'),ccat=$('#ccat'),ctxt=$('#ctxt'),clink=$('#clink'),dots=[...$('#dots').children],tip=$('#tip'),cur=$('#curtain'),mobileShot=$('#g-mobile-shot img'),mobileSource=$('#g-mobile-source');
+  const cap=$('#cap'),cn=$('#cn'),cname=$('#cname'),ccat=$('#ccat'),ctxt=$('#ctxt'),clink=$('#clink'),dots=[...$('#dots').children],tip=$('#tip'),cur=$('#curtain'),mobileShot=$('#g-mobile-shot img');
   let size={w:1,h:1},vis=false,raf=0,f=0,fT=0,mx=0,my=0,smx=0,smy=0,hov=-1,foc=-1,fly=null,px=0,py=0,hasPtr=false,shotToken=0;
   const ray=new THREE.Raycaster(),v2=new THREE.Vector2(),clock=new THREE.Clock();
   function resize(){const r=cv.getBoundingClientRect();size.w=Math.max(1,r.width);size.h=Math.max(1,r.height);R.setSize(size.w,size.h,false);C.aspect=size.w/size.h;C.updateProjectionMatrix();const xs=C.aspect<1?.32:1.9;P.forEach((p,i)=>{const x=(i%2?1:-1)*xs;p.bx=x;p.g.position.x=x;p.flo.position.x=x})}
   resize();addEventListener('resize',()=>{resize();if(vis)draw()});
-  function setFocus(k){if(k===foc)return;foc=k;const token=++shotToken,d=PROJ[k];cap.classList.add('sw');mobileShot.parentElement.classList.add('switching');dots.forEach((x,j)=>x.classList.toggle('on',j===k));const next=new Image();next.onload=async()=>{try{if(next.decode)await next.decode()}catch(e){}if(token!==shotToken)return;mobileShot.alt='Captura de '+d.name;mobileSource.srcset=d.img;mobileShot.src=d.img;cn.textContent='0'+(k+1)+' / 0'+N;cname.textContent=d.name;ccat.textContent=d.cat;ctxt.textContent=d.txt;clink.href=d.href;clink.dataset.i=k;requestAnimationFrame(()=>mobileShot.parentElement.classList.remove('switching'));cap.classList.remove('sw')};next.onerror=()=>{if(token!==shotToken)return;mobileShot.parentElement.classList.remove('switching');cap.classList.remove('sw')};next.src=d.img}
+  function setFocus(k){if(k===foc)return;foc=k;const token=++shotToken,d=PROJ[k];cap.classList.add('sw');mobileShot.parentElement.classList.add('switching');dots.forEach((x,j)=>x.classList.toggle('on',j===k));const next=new Image();next.onload=async()=>{try{if(next.decode)await next.decode()}catch(e){}if(token!==shotToken)return;mobileShot.alt='Captura de '+d.name;mobileShot.src=d.img;cn.textContent='0'+(k+1)+' / 0'+N;cname.textContent=d.name;ccat.textContent=d.cat;ctxt.textContent=d.txt;clink.href=d.href;clink.dataset.i=k;requestAnimationFrame(()=>mobileShot.parentElement.classList.remove('switching'));cap.classList.remove('sw')};next.onerror=()=>{if(token!==shotToken)return;mobileShot.parentElement.classList.remove('switching');cap.classList.remove('sw')};next.src=d.img}
   G.upd=()=>{const r=sec.getBoundingClientRect(),range=sec.offsetHeight-innerHeight;fT=mob?idx:clamp(-r.top/range)*(N-1);vis=r.top<innerHeight&&r.bottom>0;if(vis&&!raf)raf=requestAnimationFrame(frame)};
   cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();px=e.clientX;py=e.clientY;v2.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);mx=v2.x;my=v2.y;hasPtr=true});
   cv.addEventListener('pointerleave',()=>{hasPtr=false;mx=my=0});
